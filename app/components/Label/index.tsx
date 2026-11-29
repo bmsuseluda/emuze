@@ -7,7 +7,7 @@ export const Label = styled(LabelPrimitive.Root, {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "1",
+    gap: "4",
     margin: 0,
     outlineRounded: true,
     outline: "outlineInitial",

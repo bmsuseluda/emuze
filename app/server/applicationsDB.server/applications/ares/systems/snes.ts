@@ -38,5 +38,5 @@ export const aresSuperNintendo: Application = {
     ...["--system", "Super Famicom"],
     ...getSnesGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

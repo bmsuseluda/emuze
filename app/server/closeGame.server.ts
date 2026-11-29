@@ -6,6 +6,7 @@ import {
   gameIsRunningChildProcess,
   isGameRunning,
 } from "./gameIsRunning.server.js";
+import { hotkeysDefinition } from "../types/hotkeys.js";
 
 const killChildProcess = () => {
   log("debug", "kill process");
@@ -26,8 +27,7 @@ const registerCloseGameOnGamepadEvent = () => {
     if (isGameRunning() && controller.buttons.back) {
       log("debug", "buttons", event.button);
 
-      // close game
-      if (event.button === "south") {
+      if (event.button === hotkeysDefinition["Close Game"].gamepadSdl) {
         killChildProcess();
       }
     }
@@ -39,12 +39,12 @@ registerCloseGameOnGamepadEvent();
 export const registerCloseGameOnKeyboardEvent = () => {
   const electron = importElectron();
 
-  electron?.globalShortcut?.register("CommandOrControl+C", () => {
+  electron?.globalShortcut?.register("Escape", () => {
     killChildProcess();
   });
 };
 
 export const unregisterCloseGameOnKeyboardEvent = () => {
   const electron = importElectron();
-  electron?.globalShortcut?.unregister("CommandOrControl+C");
+  electron?.globalShortcut?.unregister("Escape");
 };

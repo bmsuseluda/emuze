@@ -13,11 +13,18 @@ import { Button } from "../components/Button/index.js";
 import {
   useInputBack,
   useInputConfirmation,
+  useInputSettings,
 } from "../hooks/useDirectionalInput/index.js";
-import { readAdvanced, writeAdvanced } from "../server/settings.server.js";
-import type {
-  Advanced,
-  SystemSettingsId,
+import {
+  readAdvanced,
+  SystemSetting,
+  SystemSettings,
+  writeAdvanced,
+} from "../server/settings.server.js";
+import {
+  systemSettingsOrder,
+  type Advanced,
+  type SystemSettingsId,
 } from "../types/jsonFiles/settings/advanced.js";
 import { Route } from "./+types/categories.$category.settings.advanced.js";
 import { SelectRow } from "../containers/SelectRow/index.js";
@@ -26,8 +33,19 @@ import { categories } from "../server/categoriesDB.server/index.js";
 import { SystemIcon } from "../components/SystemIcon/index.js";
 import { SystemSettingsIcon } from "../components/SystemSettingsIcon/index.js";
 import { readCategory } from "../server/categoryDataCache.server.js";
-import { useGamepadConnected } from "../hooks/useGamepadConnected/index.js";
-import { Hotkey, hotkeysDefinition, InputDevice } from "../types/hotkeys.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  HotkeyDefintion,
+  hotkeyOrder,
+  hotkeysDefinition,
+} from "../types/hotkeys.js";
+import { CheckboxRow } from "../containers/CheckboxRow/index.js";
+import { HotkeysRow } from "../containers/HotkeysRow/index.js";
+import { useCloseSettings } from "../hooks/useCloseSettings/index.js";
+
+const off = 0;
+const on = 1;
 
 export const loader = ({ params }: Route.LoaderArgs) => {
   const { category } = params;
@@ -36,6 +54,7 @@ export const loader = ({ params }: Route.LoaderArgs) => {
     const advanced = readAdvanced();
     const name = readCategory(systemId)?.name || "Advanced";
     const { settings, getApplication } = categories[systemId];
+
     const defaults = advanced[systemId] || {};
     const {
       settings: applicationSettings,
@@ -43,16 +62,42 @@ export const loader = ({ params }: Route.LoaderArgs) => {
       hotkeys,
     } = getApplication();
     const applicationDefaults = advanced[`${systemId}/${applicationId}`] || {};
+    const defaultsMerged = {
+      ...defaults,
+      ...applicationDefaults,
+    } as Record<SystemSettingsId, string>;
+
+    const settingsUnsorted = { ...settings, ...applicationSettings };
+    const settingsSorted: (SystemSetting & { id: SystemSettingsId })[] = [];
+    systemSettingsOrder.forEach((id) => {
+      const settingUnsorted = settingsUnsorted[id];
+      if (settingUnsorted) {
+        if (settingUnsorted.isSwitch && defaultsMerged[id]) {
+          defaultsMerged[id] =
+            `${defaultsMerged[id] === settingUnsorted.options[on].value}`;
+        }
+        settingsSorted.push({ ...settingUnsorted, id });
+      }
+    });
+
+    const hotkeysUnsorted: ApplicationHotkeys = {
+      ...hotkeys,
+      "Close Game": "Close Game",
+    };
+    const hotkeysSorted: (HotkeyDefintion & { id: Hotkey })[] = [];
+    hotkeyOrder.forEach((id) => {
+      const hotkeyUnsorted = hotkeysUnsorted[id];
+      if (hotkeyUnsorted) {
+        hotkeysSorted.push({ ...hotkeysDefinition[id], id });
+      }
+    });
 
     return {
       systemId,
       name,
-      settings: [...(settings || []), ...(applicationSettings || [])],
-      defaults: {
-        ...defaults,
-        ...applicationDefaults,
-      } as Record<SystemSettingsId, string>,
-      hotkeys,
+      settings: settingsSorted,
+      defaults: defaultsMerged,
+      hotkeys: hotkeysSorted,
     };
   }
 
@@ -62,6 +107,29 @@ export const loader = ({ params }: Route.LoaderArgs) => {
 const actionIds = {
   save: "save",
 };
+
+const getValueFromForm = (
+  form: FormData,
+  id: string,
+  { options, isSwitch }: SystemSetting,
+) => {
+  const formValue = form.get(id);
+  if (isSwitch) {
+    return formValue === "on" ? options[on].value : options[off].value;
+  }
+
+  return formValue as string;
+};
+
+const prepareForSaving = (systemSettings: SystemSettings, form: FormData) =>
+  Object.entries(systemSettings).reduce<Record<string, string>>(
+    (accumulator, [id, systemSetting]) => {
+      accumulator[id] = getValueFromForm(form, id, systemSetting);
+
+      return accumulator;
+    },
+    {} as Record<string, string>,
+  );
 
 export const action: ActionFunction = async ({ request, params }) => {
   const form = await request.formData();
@@ -77,27 +145,19 @@ export const action: ActionFunction = async ({ request, params }) => {
 
       const fields: Advanced = {
         ...readAdvanced(),
-        [systemId]: settings?.reduce<Record<string, string>>(
-          (accumulator, { id }) => {
-            const value = form.get(id) as string;
-            accumulator[id] = value;
-
-            return accumulator;
-          },
-          {} as Record<string, string>,
-        ),
-        [`${systemId}/${applicationId}`]: applicationSettings?.reduce<
-          Record<string, string>
-        >(
-          (accumulator, { id }) => {
-            const value = form.get(id) as string;
-            accumulator[id] = value;
-
-            return accumulator;
-          },
-          {} as Record<string, string>,
-        ),
       };
+
+      if (settings) {
+        fields[systemId] = prepareForSaving(settings, form);
+      }
+
+      if (applicationSettings) {
+        fields[`${systemId}/${applicationId}`] = prepareForSaving(
+          applicationSettings,
+          form,
+        );
+      }
+
       writeAdvanced(fields);
     }
   }
@@ -123,8 +183,6 @@ export default function Advanced({
   const saveButtonRef = useRef<ComponentRef<"button">>(null);
   const { isInFocus, switchFocusBack, switchFocus } =
     useFocus<FocusElement>(focus);
-
-  const { gamepadType } = useGamepadConnected();
 
   const selectEntry = useCallback((entry: ComponentRef<"button">) => {
     entry.focus();
@@ -186,6 +244,8 @@ export default function Advanced({
     [isInFocus, switchFocus, setSelectedEntry],
   );
 
+  const { handleClose } = useCloseSettings(focus);
+  useInputSettings(handleClose);
   useInputConfirmation(onToggle);
   useInputBack(onBack);
 
@@ -202,52 +262,42 @@ export default function Advanced({
             scrollSmooth
             list={
               <FormBox ref={entryListRef}>
-                {settings?.map(({ id, label, options }, index) => (
+                {settings?.map(({ id, label, options, isSwitch }, index) => (
                   <li key={id}>
-                    <SelectRow
-                      id={id}
-                      label={label}
-                      icon={<SystemSettingsIcon id={id} />}
-                      defaultValue={defaults?.[id]}
-                      options={options}
-                      ref={entriesRefCallback(index)}
-                      onClick={onClick}
-                      onChange={onSave}
-                    />
+                    {isSwitch ? (
+                      <CheckboxRow
+                        id={id}
+                        name={id}
+                        defaultChecked={defaults?.[id] === "true"}
+                        ref={entriesRefCallback(index)}
+                        onCheckedChange={onSave}
+                        onClick={onClick}
+                        aria-label={label}
+                      />
+                    ) : (
+                      <SelectRow
+                        id={id}
+                        label={label}
+                        icon={<SystemSettingsIcon id={id} />}
+                        defaultValue={defaults?.[id]}
+                        options={options}
+                        ref={entriesRefCallback(index)}
+                        onClick={onClick}
+                        onChange={onSave}
+                      />
+                    )}
                   </li>
                 ))}
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "10px",
-                  }}
-                >
-                  {hotkeys &&
-                    Object.keys(hotkeys).map((hotkey, index) => {
-                      const inputDevice: InputDevice =
-                        gamepadType || "keyboard";
-                      const hotkeyButtons =
-                        hotkeysDefinition[hotkey as Hotkey][inputDevice];
 
-                      return (
-                        <li key={hotkey}>
-                          <SelectRow
-                            id={hotkey}
-                            label={hotkey}
-                            icon={<></>}
-                            defaultValue={hotkeyButtons}
-                            options={[
-                              { name: hotkeyButtons, value: hotkeyButtons },
-                            ]}
-                            ref={entriesRefCallback(settings.length + index)}
-                            onClick={() => {}}
-                            onChange={() => {}}
-                          />
-                        </li>
-                      );
-                    })}
-                </div>
+                {hotkeys && (
+                  <li>
+                    <HotkeysRow
+                      hotkeys={hotkeys}
+                      ref={entriesRefCallback(settings.length)}
+                      onClick={onClick}
+                    />
+                  </li>
+                )}
               </FormBox>
             }
           />

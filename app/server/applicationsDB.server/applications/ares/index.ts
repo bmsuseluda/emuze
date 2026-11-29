@@ -8,7 +8,7 @@ import { envPaths } from "../../../envPaths.server.js";
 import { bundledEmulatorsPathBase } from "../../../bundledEmulatorsPath.server.js";
 import { getMouse } from "./mouseConfig.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
-import { SystemSetting } from "../../../settings.server.js";
+import { SystemSettings } from "../../../settings.server.js";
 import {
   ApplicationHotkeys,
   Hotkey,
@@ -26,26 +26,28 @@ const bundledPath = handleOperatingSystem({
 const defaultShader = "None";
 
 export const shaderCrtSetting = {
-  id: "shader",
-  label: "Shader",
-  options: [
-    { name: "Off", value: defaultShader },
-    { name: "CRT Royale", value: "crt/crt-royale" },
-    { name: "CRT Geom", value: "crt/crt-geom" },
-    { name: "CRT Lottes", value: "crt/crt-lottes" },
-    { name: "CRT Guest Advanced", value: "crt/crt-guest-advanced-hd" },
-  ],
-} satisfies SystemSetting;
+  shader: {
+    label: "Shader",
+    options: [
+      { name: "Off", value: defaultShader },
+      { name: "CRT Royale", value: "crt/crt-royale" },
+      { name: "CRT Geom", value: "crt/crt-geom" },
+      { name: "CRT Lottes", value: "crt/crt-lottes" },
+      { name: "CRT Guest Advanced", value: "crt/crt-guest-advanced-hd" },
+    ],
+  },
+} satisfies SystemSettings;
 
 export const shaderLcdSetting = {
-  id: "shader",
-  label: "Shader",
-  options: [
-    { name: "Off", value: defaultShader },
-    { name: "LCD 3x", value: "handheld/lcd3x" },
-    { name: "Bevel", value: "handheld/bevel" },
-  ],
-} satisfies SystemSetting;
+  shader: {
+    label: "Shader",
+    options: [
+      { name: "Off", value: defaultShader },
+      { name: "LCD 3x", value: "handheld/lcd3x" },
+      { name: "LCD Bevel", value: "handheld/bevel" },
+    ],
+  },
+} satisfies SystemSettings;
 
 const hotkeys: ApplicationHotkeys = {
   Rewind: "Rewind",
@@ -61,6 +63,8 @@ const getHotkeyParams = () =>
     `Hotkey/${value}=${getKeyboardKey(hotkeysDefinition[key as Hotkey].keyboard)}`,
   ]);
 
+const defaultRewind = "false";
+
 export const getSharedAresOptionParams: OptionParamFunction = ({
   settings: {
     appearance: { fullscreen },
@@ -69,7 +73,10 @@ export const getSharedAresOptionParams: OptionParamFunction = ({
   hasAnalogStick,
   emulatorSettings,
 }) => {
-  const activateRewind = ["--setting", "General/Rewind=true"];
+  const activateRewind = [
+    "--setting",
+    `General/Rewind=${emulatorSettings?.rewind || defaultRewind}`,
+  ];
   const inputSDL = ["--setting", "Input/Driver=SDL"];
   const autoSaveMemory = ["--setting", "General/AutoSaveMemory=true"];
   const shader = ["--shader", emulatorSettings?.shader || defaultShader];
@@ -116,4 +123,14 @@ export const ares: Application = {
   createOptionParams: getSharedAresOptionParams,
   bundledPath,
   hotkeys,
+  settings: {
+    rewind: {
+      label: "Activate Rewind",
+      options: [
+        { name: "Off", value: defaultRewind },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+  },
 };

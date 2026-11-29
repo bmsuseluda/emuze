@@ -34,5 +34,5 @@ export const aresNES: Application = {
     ...["--system", "Famicom"],
     ...getNesGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

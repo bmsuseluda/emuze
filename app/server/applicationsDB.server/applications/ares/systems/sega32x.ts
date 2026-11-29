@@ -37,5 +37,5 @@ export const aresSega32x: Application = {
     ...["--system", "Mega 32X"],
     ...getSega32xGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

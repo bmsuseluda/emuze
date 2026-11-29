@@ -8,7 +8,7 @@ import type {
   Advanced,
   AdvancedSettings,
 } from "../../types/jsonFiles/settings/advanced.js";
-import { SystemSetting } from "../settings.server.js";
+import { SystemSettings } from "../settings.server.js";
 import { ApplicationHotkeys } from "../../types/hotkeys.js";
 
 export interface Settings {
@@ -119,6 +119,6 @@ export interface Application {
   biosFiles?: RequiredFiles[];
   /** if they are defined, all of them are necessary to run the applciation */
   otherRequiredFiles?: RequiredFiles[];
-  settings?: SystemSetting[];
+  settings?: SystemSettings;
   hotkeys?: ApplicationHotkeys;
 }

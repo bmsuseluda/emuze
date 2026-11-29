@@ -34,5 +34,5 @@ export const aresPcEngine: Application = {
     ...["--system", "PC Engine"],
     ...getPcEngineGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

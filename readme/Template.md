@@ -253,6 +253,7 @@ emuze relies on the following external data:
 | [Quicksand Font](https://fonts.google.com/specimen/Quicksand) | is used for all the text |
 | [React Icons](https://react-icons.github.io/react-icons/) | is used for several System Icons |
 | [Xbox Series Button Icons and Controls](https://zacksly.itch.io/xbox-series-button-icons-and-controls) | is used for the Button Icons |
+| [PS5 Button Icons and Controls](https://zacksly.itch.io/ps5-button-icons-and-controls) | is used for the Button Icons |
 
 > [!IMPORTANT]  
 > ❤️ Many thanks to all the creators. Your work is a huge help.

@@ -209,17 +209,16 @@ export const xemu: Application = {
       requiredFiles: [{ filename: "xbox_hdd.qcow2" }],
     },
   ],
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x", value: "2" },
-        { name: "3x", value: "3" },
-        { name: "4x", value: "4" },
+        { name: "FHD", value: "2" },
+        { name: "QHD", value: "3" },
+        { name: "4K UHD", value: "4" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

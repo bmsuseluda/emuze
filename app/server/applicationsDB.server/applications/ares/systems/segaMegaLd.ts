@@ -81,5 +81,5 @@ export const aresSegaMegaLd: Application = {
       ],
     },
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

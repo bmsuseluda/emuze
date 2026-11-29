@@ -213,18 +213,15 @@ export const eden: Application = {
       requiredFiles: [{ filename: requiredFileTypes.titleKeys }],
     },
   ],
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1440p/2160p)", value: "6" },
-        { name: "3x (2160p/3240p)", value: "7" },
-        { name: "4x (2880p/4320p)", value: "8" },
+        { name: "QHD | 4K UHD", value: "6" },
       ],
     },
-  ],
+  },
   hotkeys,
 };
 

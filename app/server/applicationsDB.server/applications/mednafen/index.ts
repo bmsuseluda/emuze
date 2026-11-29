@@ -12,7 +12,7 @@ import { normalizeString } from "../../../igdb.server.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import { getControllersSdl3 } from "../../../gamepad.server.js";
 import multitapGamesSaturn from "../../../../../fetchMetaData/multitapGames/segasaturn.json" with { type: "json" };
-import { SystemSetting } from "../../../settings.server.js";
+import { SystemSettings } from "../../../settings.server.js";
 import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 import {
   ApplicationHotkeys,
@@ -111,14 +111,15 @@ export const mednafen: Application = {
 const defaultShader = "none";
 
 export const shaderSetting = {
-  id: "shader",
-  label: "Shader",
-  options: [
-    { name: "Off", value: defaultShader },
-    { name: "SABR", value: "sabr" },
-    { name: "CRT Goat", value: "goat" },
-  ],
-} satisfies SystemSetting;
+  shader: {
+    label: "Shader",
+    options: [
+      { name: "Off", value: defaultShader },
+      { name: "SABR Filter", value: "sabr" },
+      { name: "CRT Goat", value: "goat" },
+    ],
+  },
+} satisfies SystemSettings;
 
 const getShaderOptionParams = (
   system: "-pce" | "-ss",
@@ -219,7 +220,7 @@ export const mednafenSaturn: Application = {
     },
   ],
   bundledBiosOpenSource: true,
-  settings: [shaderSetting],
+  settings: { ...shaderSetting },
 };
 
 export const mednafenPcEngineCD: Application = {
@@ -270,5 +271,5 @@ export const mednafenPcEngineCD: Application = {
       ],
     },
   ],
-  settings: [shaderSetting],
+  settings: { ...shaderSetting },
 };

@@ -87,5 +87,5 @@ export const aresSegaCd: Application = {
       ],
     },
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

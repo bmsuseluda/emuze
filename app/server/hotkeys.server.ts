@@ -17,6 +17,7 @@ const kimetraSdlMapping = {
   F6: "f6",
   F7: "f7",
   F11: "f11",
+  ESCAPE: "escape",
 } satisfies Partial<Record<Sdl.Keyboard.ScancodeNames, KeyInput>>;
 
 export const registerHotkeysOnGamepadEvents = (

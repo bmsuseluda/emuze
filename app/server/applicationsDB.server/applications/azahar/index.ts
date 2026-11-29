@@ -24,6 +24,7 @@ import {
   Hotkey,
   hotkeysDefinition,
 } from "../../../../types/hotkeys.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "azahar";
 
@@ -81,10 +82,12 @@ export const replaceUiConfig =
       ...disableSetting("Shortcuts\\Main%20Window\\Load%20Amiibo\\KeySeq"),
       ...disableSetting("Shortcuts\\Main%20Window\\Remove%20Amiibo\\KeySeq"),
       ...disableSetting(
-        "Shortcuts\\Main%20Window\\Continue\\Pause%20Emulation",
+        "Shortcuts\\Main%20Window\\Continue\\Pause%20Emulation\\KeySeq",
       ),
-      ...disableSetting("Shortcuts\\Main%20Window\\Restart%20Emulation"),
-      ...disableSetting("Shortcuts\\Main%20Window\\Stop%20Emulation"),
+      ...disableSetting(
+        "Shortcuts\\Main%20Window\\Restart%20Emulation\\KeySeq",
+      ),
+      ...disableSetting("Shortcuts\\Main%20Window\\Stop%20Emulation\\KeySeq"),
 
       ...getSetting("confirmClose", false),
       ...getSetting("firstStart", false),
@@ -108,15 +111,30 @@ const readConfigFile = (filePath: string) => {
 };
 
 export const replaceRendererConfig =
-  (resolution: string): SectionReplacement =>
-  (sections) =>
-    replaceSection(sections, "[Renderer]", [
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const resolution = emulatorSettings?.resolution || defaultResolution;
+
+    return replaceSection(sections, "[Renderer]", [
       ...getSetting("resolution_factor", resolution),
     ]);
+  };
+
+export const replaceLayoutConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const screenLayout = emulatorSettings?.screenLayout || defaultResolution;
+
+    return replaceSection(sections, "[Layout]", [
+      ...getSetting("layout_option", screenLayout),
+      ...getSetting("swap_screen", false),
+      ...getSetting("small_screen_position", "7"),
+    ]);
+  };
 
 export const replaceConfigSections = (
   n3dsRomsPath: string,
-  resolution: string,
+  emulatorSettings?: AdvancedSettings,
 ) => {
   const filePath = getConfigFilePath();
   const fileContent = readConfigFile(filePath);
@@ -127,8 +145,9 @@ export const replaceConfigSections = (
     sections,
     replaceUiConfig(n3dsRomsPath),
     replaceGamepadConfig,
+    replaceLayoutConfig(emulatorSettings),
     replaceMiscellaneousConfig,
-    replaceRendererConfig(resolution),
+    replaceRendererConfig(emulatorSettings),
   ).join(EOL);
 
   writeConfig(filePath, fileContentNew);
@@ -150,6 +169,7 @@ const getConfigFileBasePath = handleOperatingSystem({
 });
 
 const defaultResolution = "1";
+const defaultScreenLayout = "0";
 
 export const azahar: Application = {
   id: applicationId,
@@ -168,9 +188,8 @@ export const azahar: Application = {
     categoryData,
     emulatorSettings,
   }) => {
-    const resolution = emulatorSettings?.resolution || defaultResolution;
     const n3dsRomsPath = nodepath.join(categoriesPath, categoryData.name);
-    replaceConfigSections(n3dsRomsPath, resolution);
+    replaceConfigSections(n3dsRomsPath, emulatorSettings);
 
     const optionParams = [];
     if (fullscreen) {
@@ -181,21 +200,28 @@ export const azahar: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (800x480)", value: "2" },
-        { name: "3x (1200x720)", value: "3" },
-        { name: "4x (1600x960)", value: "4" },
-        { name: "5x (2000x1200)", value: "5" },
-        { name: "6x (2400x1440)", value: "6" },
-        { name: "7x (2800x1680)", value: "7" },
-        { name: "8x (3200x1920)", value: "8" },
+        { name: "HD", value: "3" },
+        { name: "FHD", value: "5" },
+        { name: "QHD", value: "6" },
+        { name: "QHD+", value: "7" },
+        { name: "4K UHD", value: "9" },
       ],
     },
-  ],
+    screenLayout: {
+      label: "Screen Layout",
+      options: [
+        { name: "Default", value: defaultScreenLayout },
+        { name: "Single Screen", value: "1" },
+        { name: "Top Screen large", value: "2" },
+        { name: "Side by Side", value: "3" },
+        { name: "Hybrid", value: "5" },
+      ],
+    },
+  },
   hotkeys,
 };

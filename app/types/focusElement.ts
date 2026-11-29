@@ -5,9 +5,8 @@ export type FocusElement =
   | "main"
   | "settingsSidebar"
   | "settingsMain"
-  | "errorDialog"
   | "gameDialog"
-  | "releaseNotesDialog"
+  | "scrollableDialog"
   | "createSystemFoldersDialog"
   | "selectDialog"
   | "closeDialog";

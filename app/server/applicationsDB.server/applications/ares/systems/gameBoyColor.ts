@@ -40,17 +40,17 @@ export const aresGameBoy: Application = {
       ...getGameboyColorGamepadReset(),
     ];
   },
-  settings: [
-    {
-      id: "emulator",
+  settings: {
+    ...ares.settings,
+    emulator: {
       label: "Emulator",
       options: [
         { name: "ares Game Boy", value: defaultEmulator },
         { name: "ares Game Boy Color", value: "Game Boy Color" },
       ],
     },
-    shaderLcdSetting,
-  ],
+    ...shaderLcdSetting,
+  },
 };
 
 export const aresGameBoyColor: Application = {
@@ -61,5 +61,8 @@ export const aresGameBoyColor: Application = {
     ...["--system", "Game Boy Color"],
     ...getGameboyColorGamepadReset(),
   ],
-  settings: [shaderLcdSetting],
+  settings: {
+    ...ares.settings,
+    ...shaderLcdSetting,
+  },
 };

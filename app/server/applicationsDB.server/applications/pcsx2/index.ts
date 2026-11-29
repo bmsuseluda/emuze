@@ -342,21 +342,19 @@ export const pcsx2: Application = {
   },
   bundledBiosOpenSource: true,
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1280x896) for HD", value: "2" },
-        { name: "3x (1920x1344) for FHD", value: "3" },
-        { name: "4x (2560x1792) for QHD", value: "4" },
-        { name: "5x (3200x2240) for QHD+", value: "5" },
-        { name: "6x (3840x2688) for 4K UHD", value: "6" },
+        { name: "HD", value: "2" },
+        { name: "FHD", value: "3" },
+        { name: "QHD", value: "4" },
+        { name: "QHD+", value: "5" },
+        { name: "4K UHD", value: "6" },
       ],
     },
-    {
-      id: "shader",
+    shader: {
       label: "Shader",
       options: [
         { name: "Off", value: defaultShader },
@@ -365,6 +363,6 @@ export const pcsx2: Application = {
         { name: "CRT Lottes", value: "5" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

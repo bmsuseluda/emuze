@@ -34,5 +34,5 @@ export const aresSuperGrafx: Application = {
     ...["--system", "SuperGrafx"],
     ...getSuperGrafxGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

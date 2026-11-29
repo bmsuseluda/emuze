@@ -172,6 +172,7 @@ const hotkeys: ApplicationHotkeys = {
   "Save State": "game_window_savestate",
   Fullscreen: "game_window_toggle_fullscreen",
   "Emulator Menu": "gw_home_menu",
+  "Fast Forward": "game_window_frame_limit",
 };
 
 const getHotkeyParams = () =>

@@ -176,17 +176,16 @@ export const flycast: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1280x960)", value: "960" },
-        { name: "3x (1920x1440)", value: "1440" },
-        { name: "4x (2560x1920)", value: "1920" },
+        { name: "FHD", value: "960" },
+        { name: "QHD", value: "1440" },
+        { name: "4K UHD", value: "2160" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

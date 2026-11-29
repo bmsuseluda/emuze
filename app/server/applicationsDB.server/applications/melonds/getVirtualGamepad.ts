@@ -21,7 +21,6 @@ const melonDsButtonMapping = {
   Start: "start",
   L: "leftshoulder",
   R: "rightshoulder",
-  HK_SwapScreens: "rightstick",
 } satisfies Record<MelonDsButtonId, SdlButtonId>;
 
 const getMelonDsDpadHatMapping = (melonDsButtonId: MelonDsButtonId) => {
@@ -88,7 +87,6 @@ export const getVirtualGamepad = (
       getButtonMapping(mappingObject, "R"),
       getButtonMapping(mappingObject, "Select"),
       getButtonMapping(mappingObject, "Start"),
-      getButtonMapping(mappingObject, "HK_SwapScreens"),
     ];
   }
 

@@ -6,6 +6,7 @@ const keyboardId = 1;
 
 type Scancode = keyof typeof scancodes;
 export const scancodes = {
+  ESCAPE: 130,
   F1: 131,
   F2: 132,
   F3: 133,

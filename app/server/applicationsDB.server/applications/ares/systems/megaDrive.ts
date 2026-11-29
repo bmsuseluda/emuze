@@ -33,5 +33,5 @@ export const aresMegaDrive: Application = {
     ...["--system", "Mega Drive"],
     ...getMegadriveGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

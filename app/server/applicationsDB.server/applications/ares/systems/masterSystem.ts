@@ -31,5 +31,5 @@ export const aresMasterSystem: Application = {
     ...["--system", "Master System"],
     ...getMasterSystemGamepadsReset(),
   ],
-  settings: [shaderCrtSetting],
+  settings: { ...ares.settings, ...shaderCrtSetting },
 };

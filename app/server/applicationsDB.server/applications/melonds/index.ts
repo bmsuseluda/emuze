@@ -14,7 +14,7 @@ import {
   writeConfig,
 } from "../../configFile.js";
 import { defaultSettings } from "./defaultSettings.js";
-import { replaceKeyboardConfig } from "./keyboardConfig.js";
+import { hotkeys, replaceKeyboardConfig } from "./keyboardConfig.js";
 import { getVirtualGamepad } from "./getVirtualGamepad.js";
 import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { bundledEmulatorsPathBase } from "../../../bundledEmulatorsPath.server.js";
@@ -22,6 +22,7 @@ import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import { EmuzeController, getControllers } from "../../../gamepad.server.js";
 import { gamepadPs4Joystick } from "../../../../types/gamepad.js";
 import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
+import { ScreenLayout } from "../../../settings.server.js";
 
 const applicationId: ApplicationId = "melonds";
 
@@ -88,11 +89,16 @@ export const replace3dConfig: SectionReplacement = (sections) =>
 const replaceWindowConfig = (
   emulatorSettings?: AdvancedSettings,
 ): SectionReplacement => {
-  const screenLayout = emulatorSettings?.screenLayout || defaultScreenLayout;
+  const { screenLayout, screenSizing } =
+    screenLayoutMapping[
+      (emulatorSettings?.screenLayout || defaultScreenLayout) as ScreenLayoutId
+    ];
 
   return (sections) =>
     replaceSection(sections, "[Instance0.Window0]", [
       { keyValue: `ScreenLayout = ${screenLayout}` },
+      { keyValue: `ScreenSizing = ${screenSizing}` },
+      { keyValue: `ScreenSwap = false` },
     ]);
 };
 
@@ -128,7 +134,25 @@ const getConfigFileBasePath = handleOperatingSystem({
 });
 
 const defaultResolution = "1";
-const defaultScreenLayout = "0";
+const defaultScreenLayout: ScreenLayoutId = "default";
+
+type ScreenLayoutId =
+  "default" | "singleScreen" | "topScreenLarge" | "sideBySide" | "hybrid";
+
+const screenLayoutMapping = {
+  default: { screenLayout: 0, screenSizing: 0, label: "Default" },
+  singleScreen: { screenLayout: 0, screenSizing: 4, label: "Single Screen" },
+  topScreenLarge: {
+    screenLayout: 0,
+    screenSizing: 1,
+    label: "Top Screen large",
+  },
+  sideBySide: { screenLayout: 2, screenSizing: 0, label: "Side by Side" },
+  hybrid: { screenLayout: 3, screenSizing: 0, label: "Hybrid" },
+} satisfies Record<
+  ScreenLayoutId,
+  { screenLayout: number; screenSizing: number; label: ScreenLayout }
+>;
 
 export const melonds: Application = {
   id: applicationId,
@@ -154,32 +178,27 @@ export const melonds: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (512x384)", value: "2" },
-        { name: "3x (768x576)", value: "3" },
-        { name: "4x (1024x768)", value: "4" },
-        { name: "5x (1280x960)", value: "5" },
-        { name: "6x (1536x1152)", value: "6" },
-        { name: "7x (1792x1344)", value: "7" },
-        { name: "8x (2048x1536)", value: "8" },
-        { name: "9x (2304x1728)", value: "9" },
-        { name: "10x (2560x1920)", value: "10" },
+        { name: "HD", value: "4" },
+        { name: "FHD", value: "6" },
+        { name: "QHD", value: "8" },
+        { name: "QHD+", value: "9" },
+        { name: "4K UHD", value: "12" },
       ],
     },
-    {
-      id: "screenLayout",
+    screenLayout: {
       label: "Screen Layout",
-      options: [
-        { name: "Natural", value: defaultScreenLayout },
-        { name: "Vertical", value: "1" },
-        { name: "Horizontal", value: "2" },
-        { name: "Hybrid", value: "3" },
-      ],
+      options: Object.entries(screenLayoutMapping).map(
+        ([value, { label: name }]) => ({
+          name,
+          value,
+        }),
+      ),
     },
-  ],
+  },
+  hotkeys,
 };

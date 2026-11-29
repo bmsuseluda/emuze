@@ -45,5 +45,5 @@ export const aresNeoGeoPocket: Application = {
       ],
     },
   ],
-  settings: [shaderLcdSetting],
+  settings: { ...ares.settings, ...shaderLcdSetting },
 };

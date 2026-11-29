@@ -209,18 +209,16 @@ export const rosaliesMupenGui: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x", value: "2" },
-        { name: "4x", value: "4" },
-        { name: "8x", value: "8" },
+        { name: "HD", value: "2" },
+        { name: "4K UHD", value: "4" },
       ],
     },
-  ],
+  },
   hotkeys,
 };
 

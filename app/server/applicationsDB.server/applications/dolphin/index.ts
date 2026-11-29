@@ -210,19 +210,18 @@ export const dolphin: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1280x1056) for HD", value: "2" },
-        { name: "3x (1920x1584) for FHD", value: "3" },
-        { name: "4x (2560x2112) for QHD", value: "4" },
-        { name: "5x (3200x2640) for QHD+", value: "5" },
-        { name: "6x (3840x3168) for 4K UHD", value: "6" },
+        { name: "HD", value: "2" },
+        { name: "FHD", value: "3" },
+        { name: "QHD", value: "4" },
+        { name: "QHD+", value: "5" },
+        { name: "4K UHD", value: "6" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

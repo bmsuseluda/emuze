@@ -50,17 +50,18 @@ export const aresGameBoyAdvance: Application = {
     },
   ],
   bundledBiosOpenSource: true,
-  settings: [
-    {
-      ...shaderLcdSetting,
+  settings: {
+    ...ares.settings,
+    shader: {
+      ...shaderLcdSetting.shader,
       options: [
-        ...shaderLcdSetting.options,
-        { name: "GBA Color", value: "handheld/color-mod/gba-color" },
+        ...shaderLcdSetting.shader.options,
+        { name: "GBA Color Filter", value: "handheld/color-mod/gba-color" },
         {
-          name: "GBA Dot Matrix",
+          name: "GBA Dot Matrix Filter",
           value: "handheld/gameboy-advance-dot-matrix",
         },
       ],
     },
-  ],
+  },
 };

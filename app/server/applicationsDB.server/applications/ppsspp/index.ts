@@ -79,19 +79,26 @@ const getSectionPrefix = () => {
 };
 
 export const replaceGeneralConfig =
-  (pspRomsPath: string): SectionReplacement =>
-  (sections) =>
-    replaceSection(sections, `${getSectionPrefix()}[General]`, [
+  (
+    pspRomsPath: string,
+    emulatorSettings?: AdvancedSettings,
+  ): SectionReplacement =>
+  (sections) => {
+    const rewind = emulatorSettings?.rewind || defaultRewind;
+
+    return replaceSection(sections, `${getSectionPrefix()}[General]`, [
       { keyValue: `FirstRun = False` },
       { keyValue: `CurrentDirectory = ${pspRomsPath}` },
       { keyValue: `CheckForNewVersion = False` },
-      { keyValue: `RewindSnapshotInterval = 5` },
+      { keyValue: `RewindSnapshotInterval = ${rewind}` },
     ]);
+  };
 
 export const replaceGraphicsConfig =
   (emulatorSettings?: AdvancedSettings): SectionReplacement =>
   (sections) => {
     const resolution = emulatorSettings?.resolution || defaultResolution;
+
     return replaceSection(sections, `${getSectionPrefix()}[Graphics]`, [
       { keyValue: `InternalResolution = ${resolution}` },
     ]);
@@ -106,6 +113,7 @@ export const replacPostShaderListConfig =
   (emulatorSettings?: AdvancedSettings): SectionReplacement =>
   (sections) => {
     const shader = emulatorSettings?.shader || defaultShader;
+
     return replaceSection(sections, `${getSectionPrefix()}[PostShaderList]`, [
       { keyValue: `PostShader1 = ${shader}` },
     ]);
@@ -122,7 +130,7 @@ export const replacePpssppConfigFile = (
 
   const fileContentNew = chainSectionReplacements(
     sections,
-    replaceGeneralConfig(pspRomsPath),
+    replaceGeneralConfig(pspRomsPath, emulatorSettings),
     replaceGraphicsConfig(emulatorSettings),
     replacePostShaderSettingConfig,
     replacPostShaderListConfig(emulatorSettings),
@@ -181,6 +189,7 @@ const getConfigFileBasePath = () => {
 
 const defaultResolution = "1";
 const defaultShader = "";
+const defaultRewind = "0";
 
 export const ppsspp: Application = {
   id: applicationId,
@@ -218,30 +227,34 @@ export const ppsspp: Application = {
     return optionParams;
   },
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    rewind: {
+      label: "Activate Rewind",
+      options: [
+        { name: "Off", value: defaultRewind },
+        { name: "On", value: "5" },
+      ],
+      isSwitch: true,
+    },
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x for SD", value: "2" },
-        { name: "3x for HD", value: "3" },
-        { name: "4x for FHD", value: "4" },
-        { name: "5x", value: "5" },
-        { name: "6x", value: "6" },
-        { name: "7x", value: "7" },
-        { name: "8x for 4K UHD", value: "8" },
+        { name: "HD", value: "3" },
+        { name: "FHD", value: "4" },
+        { name: "QHD", value: "6" },
+        { name: "QHD+", value: "7" },
+        { name: "4K UHD", value: "8" },
       ],
     },
-    {
-      id: "shader",
+    shader: {
       label: "Shader",
       options: [
         { name: "Off", value: defaultShader },
         { name: "LCD Persistence", value: "LCDPersistence" },
-        { name: "PSP Color", value: "PSPColor" },
+        { name: "PSP Color Filter", value: "PSPColor" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

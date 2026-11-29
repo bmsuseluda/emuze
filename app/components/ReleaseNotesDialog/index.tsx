@@ -1,11 +1,8 @@
-import { Dialog } from "../Dialog/index.js";
 import { CgNotes } from "react-icons/cg";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ListActionBarLayout } from "../layouts/ListActionBarLayout/index.js";
-import { SidebarMainLayout } from "../layouts/SidebarMainLayout/index.js";
-import type { ForwardedRef } from "react";
 import { styled } from "../../../styled-system/jsx/factory.js";
+import { ScrollableDialog } from "../ScrollableDialog/index.js";
 
 const ReleaseNotesContainer = styled("div", {
   base: {
@@ -69,40 +66,24 @@ const ReleaseNotesContainer = styled("div", {
 interface Props {
   releaseNotesMarkdown: string;
   onClose: () => void;
-  listRef?: ForwardedRef<HTMLDivElement>;
 }
 
 export const ReleaseNotesDialog = ({
   releaseNotesMarkdown,
   onClose,
-  listRef,
 }: Props) => (
-  <Dialog open={true} onClose={onClose} variant="accent" size="dynamic">
-    <SidebarMainLayout>
-      <SidebarMainLayout.Main>
-        <ListActionBarLayout
-          headline={{
-            title: "Release Notes",
-            icon: <CgNotes />,
-          }}
-        >
-          <ListActionBarLayout.ListActionBarContainer
-            listRef={listRef}
-            scrollSmooth
-            list={
-              <ReleaseNotesContainer>
-                <Markdown
-                  remarkPlugins={[remarkGfm]}
-                  disallowedElements={["h1"]}
-                >
-                  {releaseNotesMarkdown}
-                </Markdown>
-              </ReleaseNotesContainer>
-            }
-            dynamicHeight
-          />
-        </ListActionBarLayout>
-      </SidebarMainLayout.Main>
-    </SidebarMainLayout>
-  </Dialog>
+  <ScrollableDialog
+    headline={{
+      title: "Release Notes",
+      icon: <CgNotes />,
+    }}
+    list={
+      <ReleaseNotesContainer>
+        <Markdown remarkPlugins={[remarkGfm]} disallowedElements={["h1"]}>
+          {releaseNotesMarkdown}
+        </Markdown>
+      </ReleaseNotesContainer>
+    }
+    onClose={onClose}
+  />
 );

@@ -72,13 +72,18 @@ export const replaceAutoUpdaterConfig: SectionReplacement = (sections) =>
     { keyValue: "CheckAtStartup = false" },
   ]);
 
-export const replaceMainConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, "[Main]", [
-    { keyValue: "ConfirmPowerOff = false" },
-    { keyValue: "SetupWizardIncomplete = false" },
-    { keyValue: "RewindEnable = true" },
-    { keyValue: "FastForwardSpeed = 3" },
-  ]);
+export const replaceMainConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const rewind = emulatorSettings?.rewind || defaultRewind;
+
+    return replaceSection(sections, "[Main]", [
+      { keyValue: "ConfirmPowerOff = false" },
+      { keyValue: "SetupWizardIncomplete = false" },
+      { keyValue: `RewindEnable = ${rewind}` },
+      { keyValue: "FastForwardSpeed = 3" },
+    ]);
+  };
 
 export const replaceGameListConfig =
   (psxRomsPath: string): SectionReplacement =>
@@ -461,12 +466,12 @@ const readConfigFile = (filePath: string) => {
 };
 
 export const replaceGpuConfig =
-  (advancedSettings?: AdvancedSettings): SectionReplacement =>
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
   (sections) => {
-    const resolution = advancedSettings?.resolution || defaultResolution;
+    const resolution = emulatorSettings?.resolution || defaultResolution;
     const perspectiveCorrection =
-      advancedSettings?.perspectiveCorrection || defaultPerspectiveCorrection;
-    const ntscTimings = advancedSettings?.ntscTimings || defaultNtscTimings;
+      emulatorSettings?.perspectiveCorrection || defaultPerspectiveCorrection;
+    const ntscTimings = emulatorSettings?.ntscTimings || defaultNtscTimings;
 
     return replaceSection(sections, "[GPU]", [
       {
@@ -514,9 +519,9 @@ export const replaceConfigSections = (
   psxRomsPath: string,
   gameName: string,
   biosFiles: DetectedRequiredFile[],
-  advancedSettings?: AdvancedSettings,
+  emulatorSettings?: AdvancedSettings,
 ) => {
-  const shader = advancedSettings?.shader || defaultShader;
+  const shader = emulatorSettings?.shader || defaultShader;
 
   const filePath = getConfigFilePath();
   const fileContent = readConfigFile(filePath);
@@ -527,8 +532,8 @@ export const replaceConfigSections = (
     sections,
     replaceInputSourcesConfig,
     replaceControllerPortsConfig(gameName),
-    replaceMainConfig,
-    replaceGpuConfig(advancedSettings),
+    replaceMainConfig(emulatorSettings),
+    replaceGpuConfig(emulatorSettings),
     replaceBiosConfig(biosFiles),
     replaceGamepadConfig(gameName),
     replaceHotkeyConfig,
@@ -553,6 +558,7 @@ const getConfigFileBasePath = handleOperatingSystem({
 const defaultResolution = "1";
 const defaultPerspectiveCorrection = "false";
 const defaultNtscTimings = "false";
+const defaultRewind = "false";
 const defaultShader = "false";
 
 export const duckstation: Application = {
@@ -627,40 +633,43 @@ export const duckstation: Application = {
   },
   bundledBiosOpenSource: true,
   bundledPath,
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1280x896)", value: "2" },
-        { name: "3x (1920x1344)", value: "3" },
-        { name: "4x (2560x1792)", value: "4" },
-        { name: "5x (3200x2240)", value: "5" },
-        { name: "6x (3840x2688)", value: "6" },
-        { name: "7x (4480x3136)", value: "7" },
-        { name: "8x (5120x3584)", value: "8" },
-        { name: "9x (5760x4032)", value: "9" },
+        { name: "HD", value: "2" },
+        { name: "FHD", value: "3" },
+        { name: "QHD", value: "4" },
+        { name: "QHD+", value: "5" },
+        { name: "4K UHD", value: "6" },
       ],
     },
-    {
-      id: "perspectiveCorrection",
-      label: "PGXP Perspective Correction",
+    perspectiveCorrection: {
+      label: "Perspective Correction",
       options: [
         { name: "Off", value: defaultPerspectiveCorrection },
         { name: "On", value: "true" },
       ],
+      isSwitch: true,
     },
-    {
-      id: "ntscTimings",
+    ntscTimings: {
       label: "Force NTSC Timings",
       options: [
         { name: "Off", value: defaultNtscTimings },
         { name: "On", value: "true" },
       ],
+      isSwitch: true,
     },
-    {
-      id: "shader",
+    rewind: {
+      label: "Activate Rewind",
+      options: [
+        { name: "Off", value: defaultRewind },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    shader: {
       label: "Shader",
       options: [
         { name: "Off", value: defaultShader },
@@ -669,6 +678,6 @@ export const duckstation: Application = {
         { name: "CRT New Pixie", value: "CRT-NewPixie" },
       ],
     },
-  ],
+  },
   hotkeys,
 };

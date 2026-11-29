@@ -14,6 +14,7 @@ export const icons = {
   perspectiveCorrection: TbPerspective,
   ntscTimings: MdAccessTime,
   screenLayout: LuLayoutDashboard,
+  rewind: MdAccessTime,
 } satisfies Record<SystemSettingsId, IconType>;
 
 interface Props {

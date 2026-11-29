@@ -56,16 +56,16 @@ export const aresNintendo64: Application = {
       ...getN64GamepadsReset(),
     ];
   },
-  settings: [
-    shaderCrtSetting,
-    {
-      id: "resolution",
+  settings: {
+    ...ares.settings,
+    ...shaderCrtSetting,
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x", value: "HD" },
-        { name: "4x", value: "UHD" },
+        { name: "HD", value: "HD" },
+        { name: "4K UHD", value: "UHD" },
       ],
     },
-  ],
+  },
 };

@@ -29,5 +29,5 @@ export const aresGameGear: Application = {
     ...["--system", "Game Gear"],
     ...getGameGearGamepadReset(),
   ],
-  settings: [shaderLcdSetting],
+  settings: { ...ares.settings, ...shaderLcdSetting },
 };

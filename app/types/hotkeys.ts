@@ -1,14 +1,18 @@
 import { Sdl } from "@kmamal/sdl3";
 import { GamepadType } from "./gamepad.js";
 
-export type Hotkey =
-  | "Emulator Menu"
-  | "Save State"
-  | "Load State"
-  | "Rewind"
-  | "Fast Forward"
-  | "Fullscreen"
-  | "Swap Screen";
+export const hotkeyOrder = [
+  "Emulator Menu",
+  "Close Game",
+  "Save State",
+  "Load State",
+  "Rewind",
+  "Fast Forward",
+  "Fullscreen",
+  "Swap Screen",
+] as const;
+
+export type Hotkey = (typeof hotkeyOrder)[number];
 
 export type ApplicationHotkeys = Partial<Record<Hotkey, string>>;
 
@@ -17,7 +21,7 @@ export type InputDevice = "keyboard" | GamepadType;
 type Extends<T, U extends T> = U;
 export type HotkeyKeyboard = Extends<
   Sdl.Keyboard.ScancodeNames,
-  "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F11"
+  "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F11" | "ESCAPE"
 >;
 
 export interface HotkeyDefintion extends Record<InputDevice, string> {
@@ -31,53 +35,60 @@ export interface HotkeyDefintion extends Record<InputDevice, string> {
 type HotkeysDefinition = Record<Hotkey, HotkeyDefintion>;
 
 export const hotkeysDefinition = {
+  "Close Game": {
+    keyboard: "ESCAPE",
+    XBox: "View + A",
+    PlayStation: "Share + Cross",
+    Nintendo: "Select (-) + B",
+    gamepadSdl: "south",
+  },
   "Emulator Menu": {
     keyboard: "F2",
-    XBox: "back + y",
-    PlayStation: "select + triangle",
-    Nintendo: "select + x",
+    XBox: "View + Y",
+    PlayStation: "Share + Triangle",
+    Nintendo: "Select (-) + X",
     gamepadSdl: "north",
   },
   "Save State": {
     keyboard: "F1",
-    XBox: "back + Left Shoulder",
-    PlayStation: "select + L1",
-    Nintendo: "select + Left Bumper",
+    XBox: "View + LB",
+    PlayStation: "Share + L1",
+    Nintendo: "Select (-) + L",
     gamepadSdl: "leftShoulder",
   },
   "Load State": {
     keyboard: "F3",
-    XBox: "back + Right Shoulder",
-    PlayStation: "select + R1",
-    Nintendo: "select + Right Bumper",
+    XBox: "View + RB",
+    PlayStation: "Share + R1",
+    Nintendo: "Select (-) + R",
     gamepadSdl: "rightShoulder",
   },
   Rewind: {
     keyboard: "F4",
-    XBox: "back + x",
-    PlayStation: "select + square",
-    Nintendo: "select + y",
+    XBox: "View + X",
+    PlayStation: "Share + Square",
+    Nintendo: "Select (-) + Y",
     gamepadSdl: "west",
   },
   "Fast Forward": {
     keyboard: "F5",
-    XBox: "back + b",
-    PlayStation: "select + circle",
-    Nintendo: "select + a",
+    XBox: "View + B",
+    PlayStation: "Share + Circle",
+    Nintendo: "Select (-) + A",
     gamepadSdl: "east",
   },
   Fullscreen: {
     keyboard: "F11",
-    XBox: "back + start",
-    PlayStation: "select + start",
-    Nintendo: "select + start",
+    XBox: "View + Menu",
+    PlayStation: "Share + Options",
+    Nintendo: "Select (-) + Start (+)",
     gamepadSdl: "start",
   },
   "Swap Screen": {
     keyboard: "F6",
-    XBox: "back + Right Stick",
-    PlayStation: "select + R3",
-    Nintendo: "select + Right Stick",
+    XBox: "View + RS",
+    PlayStation: "Share + R3",
+    Nintendo: "Select (-) + Right Stick",
     gamepadSdl: "rightStick",
   },
 } satisfies HotkeysDefinition;

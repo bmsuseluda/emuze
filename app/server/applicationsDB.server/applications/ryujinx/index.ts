@@ -149,17 +149,14 @@ export const ryujinx: Application = {
       requiredFiles: [{ filename: requiredFileTypes.titleKeys }],
     },
   ],
-  settings: [
-    {
-      id: "resolution",
+  settings: {
+    resolution: {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "2x (1440p/2160p)", value: "2" },
-        { name: "3x (2160p/3240p)", value: "3" },
-        { name: "4x (2880p/4320p)", value: "4" },
+        { name: "QHD | 4K UHD", value: "2" },
       ],
     },
-  ],
+  },
   hotkeys,
 };
