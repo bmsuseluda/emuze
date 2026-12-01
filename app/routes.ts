@@ -6,10 +6,14 @@ const createErrorDialog = (id: string) => [
   }),
 ];
 
-const createReleaseNotesDialog = (id: string) => [
-  route("releaseNotes", "customRoutes/categories.$category.releaseNotes.tsx", {
-    id: `${id}ReleaseNotes`,
-  }),
+const createReleaseNotesDialog = (id: string, pathPrefix: string = "") => [
+  route(
+    `${pathPrefix}releaseNotes`,
+    "customRoutes/categories.$category.releaseNotes.tsx",
+    {
+      id: `${id}ReleaseNotes`,
+    },
+  ),
 ];
 
 const createGameDialog = (id: string) => [
@@ -79,6 +83,7 @@ const createCategoriesRoutes = () => [
       ...createSettingsRoutes(`${id}WithCategory`, ":category/"),
       ...createErrorDialog(id),
       ...createReleaseNotesDialog(id),
+      ...createReleaseNotesDialog(`${id}WithCategory`, ":category/"),
     ]),
     route(":category", "customRoutes/categories.$category.tsx", [
       ...createGameDialog("category"),

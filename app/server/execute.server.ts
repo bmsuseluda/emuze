@@ -1,4 +1,3 @@
-import type { ExecFileException } from "node:child_process";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import nodepath from "node:path";
@@ -13,7 +12,6 @@ import { readCategory } from "./categoryDataCache.server.js";
 import { log } from "./debug.server.js";
 import { setErrorDialog } from "./errorDialog.server.js";
 import { addToLastPlayedCached } from "./lastPlayed.server.js";
-import { isWindows } from "./operationsystem.server.js";
 import {
   readAdvanced,
   readAppearance,
@@ -37,56 +35,6 @@ import { setFocusOnElectronWindow } from "./importElectron.server.js";
 import { getRequiredFiles } from "./applicationsDB.server/checkRequiredFiles.js";
 import { createRequiredSystemFolderStructure } from "./createSystemFolders.server.js";
 import { registerHotkeysOnGamepadEvents } from "./hotkeys.server.js";
-
-type ExecFileCallback = (
-  error: ExecFileException | null,
-  stdout: string,
-  stderr: string,
-) => void;
-
-// TODO: remove
-export const execFileCallback =
-  (
-    resolve: () => void,
-    reject: (reason: ExecFileException) => void,
-  ): ExecFileCallback =>
-  (error, stdout, stderr) => {
-    if (error) {
-      log(
-        "error",
-        "execFileCallback",
-        stderr,
-        error,
-        error.signal,
-        closeGameTriggered,
-        isWindows(),
-        error.signal === null &&
-          stderr.includes("FUSE loop exited with error: 1"),
-      );
-      if (
-        !closeGameTriggered &&
-        !isWindows() &&
-        error.signal !== "SIGKILL" &&
-        error.signal !== "SIGABRT" &&
-        error.signal !== "SIGHUP" &&
-        !(
-          error.signal === null &&
-          stderr.includes("FUSE loop exited with error: 1")
-        )
-      ) {
-        log("debug", "reject");
-        reject(error);
-      }
-    }
-    if (stdout && stdout.length > 0) {
-      log("debug", stdout);
-    }
-
-    // setTimeout(() => {
-    log("debug", "resolve");
-    resolve();
-    // }, 1000);
-  };
 
 const executeMacAppFile = (file: string, args: string[]) =>
   spawn("open", ["-W", file, "--args", ...args]);

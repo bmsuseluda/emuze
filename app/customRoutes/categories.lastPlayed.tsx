@@ -173,7 +173,7 @@ export default function LastPlayed({
                   value={actionIds.openSettings}
                   style={{ display: "none" }}
                 >
-                  open Settings
+                  Open Settings
                 </Button>
               </>
             }
