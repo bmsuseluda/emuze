@@ -113,13 +113,13 @@ const executeApplication = (file: string, args: string[]) => {
       errorBuffer += data;
     });
 
-    childProcess.on("exit", (code: number) => {
+    childProcess.on("exit", (code: number | null) => {
       unregisterCloseGameOnKeyboardEvent();
 
       setTimeout(() => {
         setGameIsRunningChildProcess();
         log("debug", "exitCode", code);
-        if (code !== 0 && errorBuffer.length > 0) {
+        if (!!code && errorBuffer.length > 0) {
           reject(errorBuffer);
         } else {
           resolve();
