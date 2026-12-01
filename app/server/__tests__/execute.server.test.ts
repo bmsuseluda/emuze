@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import nodepath from "node:path";
 
 import type { Category } from "../../types/jsonFiles/category.js";
@@ -48,8 +48,10 @@ describe("execute.server", () => {
         callback(0);
         return childProcessMocked;
       },
+      stdout: null,
+      stderr: null,
     } as ChildProcess;
-    vi.mocked(execFile).mockReturnValue(childProcessMocked);
+    vi.mocked(spawn).mockReturnValue(childProcessMocked);
   });
 
   describe("executeApplication", () => {
@@ -81,15 +83,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
       });
 
@@ -101,15 +99,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
         expect(process.env.MEDNAFEN_HOME).toBe(nodepath.dirname(mednafenPath));
       });
@@ -141,15 +135,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
       });
     });

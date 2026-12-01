@@ -1,5 +1,5 @@
 import type { ExecFileException } from "node:child_process";
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import nodepath from "node:path";
 import type { Category, Entry } from "../types/jsonFiles/category.js";
@@ -23,7 +23,10 @@ import {
   registerCloseGameOnKeyboardEvent,
   unregisterCloseGameOnKeyboardEvent,
 } from "./closeGame.server.js";
-import { setGameIsRunningChildProcess } from "./gameIsRunning.server.js";
+import {
+  closeGameTriggered,
+  setGameIsRunningChildProcess,
+} from "./gameIsRunning.server.js";
 import { bundledEmulatorsPathBase } from "./bundledEmulatorsPath.server.js";
 import {
   createEmuzeFolderIfNotExist,
@@ -41,12 +44,27 @@ type ExecFileCallback = (
   stderr: string,
 ) => void;
 
-const execFileCallback =
-  (reject: (reason: ExecFileException) => void): ExecFileCallback =>
+// TODO: remove
+export const execFileCallback =
+  (
+    resolve: () => void,
+    reject: (reason: ExecFileException) => void,
+  ): ExecFileCallback =>
   (error, stdout, stderr) => {
     if (error) {
-      log("error", "executeApplication", stderr, error);
+      log(
+        "error",
+        "execFileCallback",
+        stderr,
+        error,
+        error.signal,
+        closeGameTriggered,
+        isWindows(),
+        error.signal === null &&
+          stderr.includes("FUSE loop exited with error: 1"),
+      );
       if (
+        !closeGameTriggered &&
         !isWindows() &&
         error.signal !== "SIGKILL" &&
         error.signal !== "SIGABRT" &&
@@ -56,48 +74,56 @@ const execFileCallback =
           stderr.includes("FUSE loop exited with error: 1")
         )
       ) {
+        log("debug", "reject");
         reject(error);
       }
     }
     if (stdout && stdout.length > 0) {
       log("debug", stdout);
     }
+
+    // setTimeout(() => {
+    log("debug", "resolve");
+    resolve();
+    // }, 1000);
   };
 
-const executeMacAppFile = (file: string, args: string[], reject: () => void) =>
-  execFile(
-    "open",
-    ["-W", file, "--args", ...args],
-    {
-      encoding: "utf8",
-    },
-    execFileCallback(reject),
-  );
+const executeMacAppFile = (file: string, args: string[]) =>
+  spawn("open", ["-W", file, "--args", ...args]);
 
 const executeApplication = (file: string, args: string[]) => {
   return new Promise<void>((resolve, reject) => {
     log("debug", "params", args);
     const childProcess = file.endsWith(".app")
-      ? executeMacAppFile(file, args, reject)
-      : execFile(
-          file,
-          args,
-          {
-            encoding: "utf8",
-          },
-          execFileCallback(reject),
-        );
+      ? executeMacAppFile(file, args)
+      : spawn(file, args);
+
+    let errorBuffer = "";
 
     setGameIsRunningChildProcess(childProcess);
 
     registerCloseGameOnKeyboardEvent();
 
-    childProcess.on("exit", () => {
+    childProcess.stdout?.on("data", (data) => {
+      log("debug", `stdout: ${data}`);
+    });
+
+    childProcess.stderr?.on("data", (data: string) => {
+      log("error", `stderr: ${data}`);
+      errorBuffer += data;
+    });
+
+    childProcess.on("exit", (code: number) => {
       unregisterCloseGameOnKeyboardEvent();
 
       setTimeout(() => {
         setGameIsRunningChildProcess();
-        resolve();
+        log("debug", "exitCode", code);
+        if (code !== 0 && errorBuffer.length > 0) {
+          reject(errorBuffer);
+        } else {
+          resolve();
+        }
         setFocusOnElectronWindow();
       }, 1000);
     });
@@ -259,8 +285,17 @@ export const startGame = async (
         addToLastPlayedCached(parentEntryData || entryData, systemId);
       } catch (error) {
         log("error", "executeApplication", error);
-        if (error instanceof Error) {
-          setErrorDialog(`Launch failed`, error.message);
+
+        if (!closeGameTriggered) {
+          if (error instanceof Error) {
+            setErrorDialog(`Launch failed`, error.message);
+          }
+          if (error instanceof Buffer) {
+            setErrorDialog(`Launch failed`, error.toString());
+          }
+          if (typeof error === "string") {
+            setErrorDialog(`Launch failed`, error);
+          }
         }
         throw new Error();
       }
