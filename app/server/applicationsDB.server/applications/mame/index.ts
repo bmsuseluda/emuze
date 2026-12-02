@@ -21,7 +21,7 @@ import {
   PortType,
   type ConfigFile,
 } from "./config.js";
-import { writeConfig } from "../../configFile.js";
+import { splitByNewLine, writeConfig } from "../../configFile.js";
 import { mameDefaultConfig } from "./mameDefaultConfig.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import {
@@ -29,6 +29,8 @@ import {
   Hotkey,
   hotkeysDefinition,
 } from "../../../../types/hotkeys.js";
+import { EOL } from "node:os";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "mame";
 
@@ -82,7 +84,7 @@ const hotkeys: ApplicationHotkeys = {
 };
 
 const getHotkeyParams = () =>
-  Object.entries(hotkeys).flatMap<PortConfig>(([key, value]) => [
+  Object.entries(hotkeys).map<PortConfig>(([key, value]) => [
     value as PortType,
     `KEYCODE_${hotkeysDefinition[key as Hotkey].keyboard}`,
   ]);
@@ -112,6 +114,10 @@ const replaceDefaultConfigFile = () => {
             ["UI_TAPE_START", "NONE"],
             ["UI_TAPE_STOP", "NONE"],
             ["UI_AUDIT", "NONE"],
+            ["UI_PAUSE", "NONE"],
+            ["UI_PAUSE_SINGLE", "NONE"],
+            ["UI_SHOW_GFX", "NONE"],
+            ["UI_SHOW_FPS", "NONE"],
           ]),
         },
       },
@@ -124,11 +130,52 @@ const replaceDefaultConfigFile = () => {
   writeConfig(getDefaultConfigFilePath(), xmlContent);
 };
 
-const replaceMameConfigFile = () => {
-  const mameConfigFilePath = getMameConfigFilePath();
-  if (!fs.existsSync(mameConfigFilePath)) {
-    writeConfig(mameConfigFilePath, mameDefaultConfig);
+const readMameConfigFile = (filePath: string) => {
+  try {
+    return fs.readFileSync(filePath, "utf8");
+  } catch (error) {
+    log(
+      "debug",
+      "mame",
+      "config file can not be read. defaultSettings will be used.",
+      error,
+    );
+    return mameDefaultConfig;
   }
+};
+
+interface MameConfig {
+  video?: string;
+  bgfx_backend?: string;
+  bgfx_screen_chains?: string;
+}
+
+type Keys = keyof MameConfig;
+
+const replaceMameConfigFile = (emulatorSettings?: AdvancedSettings) => {
+  const mameConfigFilePath = getMameConfigFilePath();
+  const fileContent = readMameConfigFile(mameConfigFilePath);
+  const shader = emulatorSettings?.shader || defaultShader;
+
+  const rows = splitByNewLine(fileContent);
+  const settings = rows.reduce((accumulator, row) => {
+    const rowTrimmed = row.trim();
+    if (!rowTrimmed.startsWith("#") && rowTrimmed.length > 0) {
+      const [key, value] = rowTrimmed.trim().split(/\s+/);
+      accumulator[key as Keys] = value || "";
+    }
+    return accumulator;
+  }, {} as MameConfig);
+
+  settings["video"] = shader === "auto" ? "auto" : "bgfx";
+  settings["bgfx_backend"] = "auto";
+  settings["bgfx_screen_chains"] = shader === "auto" ? "" : shader;
+
+  const fileContentNew = Object.entries(settings)
+    .map(([key, value]) => `${key} ${value}`)
+    .join(EOL);
+
+  writeConfig(mameConfigFilePath, fileContentNew);
 };
 
 const createBiosRompath = (biosFiles?: DetectedRequiredFile[]) =>
@@ -141,8 +188,9 @@ const getSharedMameOptionParams: OptionParamFunction = ({
     appearance: { fullscreen },
   },
   biosFiles,
+  emulatorSettings,
 }) => {
-  replaceMameConfigFile();
+  replaceMameConfigFile(emulatorSettings);
   replaceDefaultConfigFile();
 
   const entryDirname = nodepath.join(categoriesPath, name);
@@ -167,6 +215,8 @@ const getSharedMameOptionParams: OptionParamFunction = ({
   return optionParams;
 };
 
+const defaultShader = "auto";
+
 export const mame: Application = {
   id: applicationId,
   name: "MAME",
@@ -179,6 +229,15 @@ export const mame: Application = {
   findEntryName: findMameArcadeGameName,
   bundledPath,
   hotkeys,
+  settings: {
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "CRT Geom", value: "crt-geom" },
+      ],
+    },
+  },
 };
 
 export const mameNeoGeo: Application = {
@@ -246,4 +305,9 @@ export const mameNeoGeoCD: Application = {
       ],
     },
   ],
+  hotkeys: {
+    ...mame.hotkeys,
+    "Save State": undefined,
+    "Load State": undefined,
+  },
 };
