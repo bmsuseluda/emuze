@@ -5,6 +5,7 @@ import { KeyInput, Kimetra } from "kimetra";
 import {
   ApplicationHotkeys,
   Hotkey,
+  HotkeyOverwrites,
   hotkeysDefinition,
 } from "../types/hotkeys.js";
 
@@ -18,10 +19,13 @@ const kimetraSdlMapping = {
   F7: "f7",
   F11: "f11",
   ESCAPE: "escape",
+  LCTRL: "ctrl",
+  LSHIFT: "shift",
 } satisfies Partial<Record<Sdl.Keyboard.ScancodeNames, KeyInput>>;
 
 export const registerHotkeysOnGamepadEvents = (
   applicationHotkeys?: ApplicationHotkeys,
+  hotkeyOverwrites?: HotkeyOverwrites,
 ) => {
   if (applicationHotkeys) {
     gamepadManager.addButtonDownEvent("inGame", async (event, controller) => {
@@ -31,7 +35,18 @@ export const registerHotkeysOnGamepadEvents = (
         Object.keys(applicationHotkeys).forEach((hotkey) => {
           const { gamepadSdl, keyboard } = hotkeysDefinition[hotkey as Hotkey];
           if (event.button === gamepadSdl) {
-            kimetra.keyDown(kimetraSdlMapping[keyboard]);
+            const hotkeyOverwrite = hotkeyOverwrites?.[hotkey as Hotkey];
+            if (hotkeyOverwrite) {
+              if (Array.isArray(hotkeyOverwrite)) {
+                kimetra.pressHotkey(
+                  hotkeyOverwrite.map((hotkeyO) => kimetraSdlMapping[hotkeyO]),
+                );
+              } else {
+                kimetra.keyDown(kimetraSdlMapping[hotkeyOverwrite]);
+              }
+            } else {
+              kimetra.keyDown(kimetraSdlMapping[keyboard]);
+            }
           }
         });
       }

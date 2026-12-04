@@ -218,7 +218,10 @@ export const startGame = async (
 
         environmentVariables();
         const optionParams = getOptionParams();
-        registerHotkeysOnGamepadEvents(applicationData.hotkeys);
+        registerHotkeysOnGamepadEvents(
+          applicationData.hotkeys,
+          applicationData.hotkeyOverwrites,
+        );
         syncFromEmuzeFolderToEmulatorFolder(id, configFile);
 
         await executeBundledApplication({
@@ -244,8 +247,8 @@ export const startGame = async (
           if (typeof error === "string") {
             setErrorDialog(`Launch failed`, error);
           }
+          throw new Error();
         }
-        throw new Error();
       }
     } else {
       setErrorDialog(

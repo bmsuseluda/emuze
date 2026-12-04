@@ -69,6 +69,7 @@ const getSharedMednafenOptionParams: OptionParamFunction = ({
   return [
     ...getHotkeyParams(),
     ...hotkeyActivateRewindToggle,
+    ...["-analogthreshold", "25"],
     ...disabledHotkeys,
     ...soundDevice,
     ...setFullscreen,
@@ -188,6 +189,7 @@ export const mednafenSaturn: Application = {
       ...setMultitapSaturn(props.entryData.name),
       ...mednafen.createOptionParams!(props),
       ...virtualGamepadsSaturn,
+      ...["-ss.stretch", "aspect"],
       ...getShaderOptionParams("-ss", props.emulatorSettings),
     ];
   },
@@ -235,6 +237,7 @@ export const mednafenPcEngineCD: Application = {
       ...["-pce.cddavolume", "100"], // music
       ...["-pce.cdpsgvolume", "50"], // shooting
       ...["-pce.adpcmvolume", "50"], // explosions
+      ...["-pce.stretch", "aspect"],
       ...mednafen.createOptionParams!(props),
       ...virtualGamepadsPcEngine,
       ...getShaderOptionParams("-pce", props.emulatorSettings),

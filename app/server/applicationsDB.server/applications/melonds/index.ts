@@ -201,4 +201,8 @@ export const melonds: Application = {
     },
   },
   hotkeys,
+  hotkeyOverwrites: {
+    "Save State": ["LSHIFT", "F1"],
+    "Load State": "F1",
+  },
 };

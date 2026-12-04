@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import fs, { rmSync } from "node:fs";
 import type {
   Application,
   DetectedRequiredFile,
@@ -178,6 +178,13 @@ const replaceMameConfigFile = (emulatorSettings?: AdvancedSettings) => {
   writeConfig(mameConfigFilePath, fileContentNew);
 };
 
+const removeSystemConfigFile = (systemName: string) => {
+  const configFilePath = getConfigFilePath(
+    nodepath.join("cfg", `${systemName}.cfg`),
+  );
+  rmSync(configFilePath, { force: true });
+};
+
 const createBiosRompath = (biosFiles?: DetectedRequiredFile[]) =>
   biosFiles ? `${nodepath.dirname(biosFiles.at(0)!.filePath)};` : "";
 
@@ -189,7 +196,12 @@ const getSharedMameOptionParams: OptionParamFunction = ({
   },
   biosFiles,
   emulatorSettings,
+  absoluteEntryPath,
 }) => {
+  const systemName = nodepath
+    .basename(absoluteEntryPath)
+    .split(nodepath.extname(absoluteEntryPath))[0];
+  removeSystemConfigFile(systemName);
   replaceMameConfigFile(emulatorSettings);
   replaceDefaultConfigFile();
 
@@ -235,6 +247,9 @@ export const mame: Application = {
       options: [
         { name: "Off", value: defaultShader },
         { name: "CRT Geom", value: "crt-geom" },
+        { name: "CRT Geom Deluxe", value: "crt-geom-deluxe" },
+        { name: "CRT Fighters", value: "Fighters" },
+        { name: "LCD Grid", value: "lcd-grid" },
       ],
     },
   },
@@ -280,11 +295,10 @@ export const mameNeoGeo: Application = {
 export const mameNeoGeoCD: Application = {
   ...mame,
   fileExtensions: [".chd", ".cue"],
-  createOptionParams: (props) => [
-    ...getSharedMameOptionParams(props),
-    "neocdz",
-    "-cdrm",
-  ],
+  createOptionParams: (props) => {
+    removeSystemConfigFile("neocdz");
+    return [...getSharedMameOptionParams(props), "neocdz", "-cdrm"];
+  },
   excludeFiles: () =>
     mameNeoGeoCD.biosFiles!.flatMap(({ requiredFiles }) =>
       requiredFiles.map(({ filename }) => filename),

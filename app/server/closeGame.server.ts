@@ -17,7 +17,9 @@ const killChildProcess = () => {
   if (isGameRunning() && gameIsRunningChildProcess?.pid) {
     setCloseGameTriggered(true);
     kill(gameIsRunningChildProcess.pid, "SIGHUP" as NodeJS.Signals, (err) => {
-      setCloseGameTriggered(false);
+      setTimeout(() => {
+        setCloseGameTriggered(false);
+      }, 10000);
       if (err) {
         log("error", "Failed to kill process:", err);
       }

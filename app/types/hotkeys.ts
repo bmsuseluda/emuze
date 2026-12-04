@@ -16,12 +16,25 @@ export type Hotkey = (typeof hotkeyOrder)[number];
 
 export type ApplicationHotkeys = Partial<Record<Hotkey, string>>;
 
+export type HotkeyOverwrites = Partial<
+  Record<Hotkey, HotkeyKeyboard | HotkeyKeyboard[]>
+>;
+
 export type InputDevice = "keyboard" | GamepadType;
 
 type Extends<T, U extends T> = U;
 export type HotkeyKeyboard = Extends<
   Sdl.Keyboard.ScancodeNames,
-  "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F11" | "ESCAPE"
+  | "F1"
+  | "F2"
+  | "F3"
+  | "F4"
+  | "F5"
+  | "F6"
+  | "F11"
+  | "ESCAPE"
+  | "LCTRL"
+  | "LSHIFT"
 >;
 
 export interface HotkeyDefintion extends Record<InputDevice, string> {
