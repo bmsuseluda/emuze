@@ -599,7 +599,7 @@ export const duckstation: Application = {
         },
         {
           filename: "openbios.bin",
-          hash: "8a8925807952965c4a116239a21903476c5c585387a1d4778a90b9b9c01804ee",
+          hash: "a4d652361a78705eff12c9d28f73432ed67760f1cf4d1ed822e909fc63411d92",
         },
       ],
     },

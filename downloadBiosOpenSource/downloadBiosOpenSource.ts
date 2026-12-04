@@ -33,7 +33,7 @@ export const emulatorsBios: BiosDownloadDefinition[] = [
     name: "PCSX Redux Openbios",
     system: "sonyplaystation",
     homepage: "https://pcsx-redux.consoledev.net/openbios/",
-    path: "https://distrib.app/storage/assets/c6a/973/af2/677fea99e14a905e1e8b3c3a26207124e167ece22dad71c158bb9ad/pcsx-redux-nightly-31966.20261118.22-x64.zip",
+    path: "https://distrib.app/storage/assets/db5/78f/52d/8f1b06c13d064dc5f19507d89567ba3a1e6af63430ba1305a18919f/pcsx-redux-nightly-33554.20261204.1-x64.zip",
     subPath: "openbios.bin",
   },
   {
