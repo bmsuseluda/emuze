@@ -79,20 +79,14 @@ export const hotkeys: ApplicationHotkeys = {
   Fullscreen: "HK_FullscreenToggle",
   "Swap Screen": "HK_SwapScreens",
   "Fast Forward": "HK_FastForwardToggle",
-  "Save State": undefined,
-  "Load State": undefined,
 };
 
 const getHotkeyParams = () =>
-  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) =>
-    value
-      ? [
-          {
-            keyValue: `${value} = ${scancodes[hotkeysDefinition[key as Hotkey].keyboard]}`,
-          },
-        ]
-      : [],
-  );
+  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) => [
+    {
+      keyValue: `${value} = ${scancodes[hotkeysDefinition[key as Hotkey].keyboard]}`,
+    },
+  ]);
 
 export const replaceKeyboardConfig: SectionReplacement = (sections) =>
   replaceSection(sections, "[Instance0.Keyboard]", [

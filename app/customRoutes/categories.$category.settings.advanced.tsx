@@ -34,7 +34,6 @@ import { SystemIcon } from "../components/SystemIcon/index.js";
 import { SystemSettingsIcon } from "../components/SystemSettingsIcon/index.js";
 import { readCategory } from "../server/categoryDataCache.server.js";
 import {
-  ApplicationHotkeys,
   Hotkey,
   HotkeyDefintion,
   hotkeyOrder,
@@ -60,6 +59,7 @@ export const loader = ({ params }: Route.LoaderArgs) => {
       settings: applicationSettings,
       id: applicationId,
       hotkeys,
+      hotkeyOverwrites,
     } = getApplication();
     const applicationDefaults = advanced[`${systemId}/${applicationId}`] || {};
     const defaultsMerged = {
@@ -80,8 +80,9 @@ export const loader = ({ params }: Route.LoaderArgs) => {
       }
     });
 
-    const hotkeysUnsorted: ApplicationHotkeys = {
+    const hotkeysUnsorted: Partial<Record<Hotkey, unknown>> = {
       ...hotkeys,
+      ...hotkeyOverwrites,
       "Close Game": "Close Game",
     };
     const hotkeysSorted: (HotkeyDefintion & { id: Hotkey })[] = [];
