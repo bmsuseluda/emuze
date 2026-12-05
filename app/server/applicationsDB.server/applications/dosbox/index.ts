@@ -223,4 +223,11 @@ export const dosboxpure: Application = {
   createOptionParams,
   findEntryName: findDosGameName,
   bundledPath,
+  hotkeyOverwrites: {
+    "Fast Forward": ["LCTRL", "F3"],
+    "Save State": ["LCTRL", "F5"],
+    "Load State": ["LCTRL", "F9"],
+    Fullscreen: ["LCTRL", "F7"],
+    "Emulator Menu": ["LCTRL", "F12"],
+  },
 };
