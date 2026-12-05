@@ -20,6 +20,7 @@ import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { log } from "../../../debug.server.js";
 import { writeConfig } from "../../configFile.js";
 import { getVirtualGamepads } from "./getVirtualGamepads.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "dosboxpure";
 
@@ -149,13 +150,21 @@ const createPrepareBatFile = (
   return filePath;
 };
 
-const writeConfigFile = (fullscreen?: boolean) => {
+const defaultShader = "0";
+
+const writeConfigFile = (
+  emulatorSettings: AdvancedSettings,
+  fullscreen?: boolean,
+) => {
   const filePath = configFilePath;
   const fileContent = readConfigFile(filePath);
+
+  const shader = emulatorSettings?.shader || defaultShader;
 
   const fileContentNew = {
     ...fileContent,
     screen_fullscreen: fullscreen ? "true" : "false",
+    interface_crtfilter: shader,
     ...(!isWindows() ? getVirtualGamepads() : {}),
   };
 
@@ -170,8 +179,9 @@ const createOptionParams: OptionParamFunction = ({
   entryData: { path },
   categoryData,
   absoluteEntryPath,
+  emulatorSettings,
 }) => {
-  writeConfigFile(fullscreen);
+  writeConfigFile(emulatorSettings!, fullscreen);
 
   const workingDirectory = nodepath.join(
     categoriesPath,
@@ -223,6 +233,16 @@ export const dosboxpure: Application = {
   createOptionParams,
   findEntryName: findDosGameName,
   bundledPath,
+  settings: {
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "CRT TV", value: "2" },
+        { name: "CRT VGA", value: "5" },
+      ],
+    },
+  },
   hotkeyOverwrites: {
     "Fast Forward": ["LCTRL", "F3"],
     "Save State": ["LCTRL", "F5"],
