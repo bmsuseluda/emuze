@@ -1,12 +1,12 @@
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { Outlet } from "react-router";
 import { SidebarMainLayout } from "../components/layouts/SidebarMainLayout/index.js";
 import { SidebarNavigationLink } from "../containers/SidebarNavigationLink/index.js";
-import { categories } from "../server/settings.server.js";
+import { categories as settings } from "../server/settings.server.js";
 import { useGamepadsOnSidebar } from "../hooks/useGamepadsOnSidebar/index.js";
 import { SettingsIcon } from "../components/SettingsIcon/index.js";
 import { useFocus } from "../hooks/useFocus/index.js";
 import type { FocusElement } from "../types/focusElement.js";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect } from "react";
 import { Dialog } from "../components/Dialog/index.js";
 import { useImportButton } from "../containers/ImportButton/useImportButton.js";
 import {
@@ -19,26 +19,37 @@ import { CloseDialogContainer } from "../containers/CloseDialog/index.js";
 import { useCreateSystemFoldersButton } from "../containers/CreateSystemFoldersButton/useCreateSystemFoldersButton.js";
 import { Route } from "./+types/categories.$category.settings.js";
 import { useAppearance } from "../hooks/useAppearance/index.js";
+import { SystemId } from "../server/categoriesDB.server/systemId.js";
+import { categories } from "../server/categoriesDB.server/index.js";
+import { SystemIcon } from "../components/SystemIcon/index.js";
+import { readCategory } from "../server/categoryDataCache.server.js";
+import { useCloseSettings } from "../hooks/useCloseSettings/index.js";
 
-export const loader = () => {
-  return { categories };
+export const loader = ({ params }: Route.LoaderArgs) => {
+  const { category } = params;
+  if (category) {
+    const systemId = category as SystemId;
+    const categoryName = readCategory(systemId)?.name;
+    const system = categories[systemId];
+    const application = system.getApplication();
+
+    if (system.settings || application.settings || application.hotkeys) {
+      return { categoryName, settings, systemId };
+    }
+  }
+
+  return { settings: settings.filter(({ id }) => id !== "advanced") };
 };
 
+const focus: FocusElement = "settingsSidebar";
+
 export default function Index({
-  loaderData: { categories },
+  loaderData: { settings, systemId, categoryName },
 }: Route.ComponentProps) {
-  const { pathname } = useLocation();
   const { collapseSidebar } = useAppearance();
 
-  const closable = useMemo(() => !pathname.startsWith("/settings"), [pathname]);
-
-  const {
-    isInFocus,
-    switchFocus,
-    switchFocusBackMultiple,
-    enableFocus,
-    focusHistory,
-  } = useFocus<FocusElement>("settingsSidebar");
+  const { isInFocus, switchFocus, enableFocus, focusHistory } =
+    useFocus<FocusElement>(focus);
 
   useEffect(() => {
     if (!isInFocus && !focusHistory.current.at(-1)?.includes("settings")) {
@@ -53,22 +64,8 @@ export default function Index({
     switchFocus,
     false,
   );
-  const navigate = useNavigate();
 
-  const handleClose = useCallback(() => {
-    if (closable) {
-      switchFocusBackMultiple("settingsMain", "settingsSidebar");
-      navigate(pathname.split("/settings")[0]);
-    } else {
-      switchFocus("closeDialog");
-    }
-  }, [pathname, navigate, switchFocusBackMultiple, closable, switchFocus]);
-
-  const handleCloseOnFocus = useCallback(() => {
-    if (isInFocus) {
-      handleClose();
-    }
-  }, [isInFocus, handleClose]);
+  const { handleClose } = useCloseSettings(focus);
 
   const switchToMain = useCallback(() => {
     if (isInFocus) {
@@ -78,7 +75,7 @@ export default function Index({
 
   useDirectionalInputRight(switchToMain);
   useInputConfirmation(switchToMain);
-  useInputBack(handleCloseOnFocus);
+  useInputBack(handleClose);
   useInputSettings(handleClose);
   useImportButton(isInFocus, "importAll");
   useCreateSystemFoldersButton(isInFocus, "createSystemFolders");
@@ -102,20 +99,31 @@ export default function Index({
           headline="Settings"
           collapse={collapseSidebar}
         >
-          {categories.map(({ id, name }, index) => (
-            <li key={id}>
-              <SidebarNavigationLink
-                to={id}
-                icon={<SettingsIcon id={id} />}
-                aria-label={name}
-                ref={categoryLinksRefCallback(index)}
-                onClick={onLinkClick}
-                isFocused={isInFocus}
-              >
-                {collapseSidebar ? undefined : name}
-              </SidebarNavigationLink>
-            </li>
-          ))}
+          {settings.map(({ id, name }, index) => {
+            const icon =
+              id === "advanced" ? (
+                <SystemIcon id={systemId!} />
+              ) : (
+                <SettingsIcon id={id} />
+              );
+
+            const label = id === "advanced" ? categoryName || name : name;
+
+            return (
+              <li key={id}>
+                <SidebarNavigationLink
+                  to={id}
+                  icon={icon}
+                  aria-label={label}
+                  ref={categoryLinksRefCallback(index)}
+                  onClick={onLinkClick}
+                  isFocused={isInFocus}
+                >
+                  {collapseSidebar ? undefined : label}
+                </SidebarNavigationLink>
+              </li>
+            );
+          })}
         </SidebarMainLayout.Sidebar>
         <SidebarMainLayout.Main>
           <Outlet />

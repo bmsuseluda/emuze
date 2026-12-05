@@ -2,8 +2,8 @@ import type { Application, DetectedRequiredFile } from "../../types.js";
 import { log } from "../../../debug.server.js";
 import fs from "node:fs";
 import { EOL, homedir } from "node:os";
-import { isWindows } from "../../../operationsystem.server.js";
-import type { SectionReplacement } from "../../configFile.js";
+import { handleOperatingSystem } from "../../../operationsystem.server.js";
+import type { ParamToReplace, SectionReplacement } from "../../configFile.js";
 import {
   chainSectionReplacements,
   replaceGamepadConfigSection,
@@ -20,11 +20,20 @@ import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import multitapGames from "../../../../../fetchMetaData/multitapGames/sonyplaystation.json" with { type: "json" };
 import { normalizeString } from "../../../igdb.server.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  hotkeysDefinition,
+} from "../../../../types/hotkeys.js";
 
 const applicationId: ApplicationId = "duckstation";
-const bundledPath = isWindows()
-  ? nodepath.join(applicationId, "duckstation-qt-x64-ReleaseLTCG.exe")
-  : nodepath.join(applicationId, `${applicationId}.AppImage`);
+
+const bundledPath = handleOperatingSystem({
+  windows: nodepath.join(applicationId, "duckstation-qt-x64-ReleaseLTCG.exe"),
+  mac: nodepath.join(applicationId, "DuckStation.app"),
+  linux: nodepath.join(applicationId, `${applicationId}.AppImage`),
+});
 
 const configFileName = "settings.ini";
 
@@ -38,36 +47,43 @@ export const replaceGamepadConfig = (gameName: string): SectionReplacement => {
   );
 };
 
-export const replaceHotkeyConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, "[Hotkeys]", [
+const hotkeys: ApplicationHotkeys = {
+  "Emulator Menu": "OpenPauseMenu",
+  Fullscreen: "ToggleFullscreen",
+  "Save State": "SaveSelectedSaveState",
+  "Load State": "LoadSelectedSaveState",
+  Rewind: "Rewind",
+  "Fast Forward": "ToggleFastForward",
+};
+
+const getHotkeyParams = () =>
+  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) => [
     {
-      keyValue: "OpenPauseMenu = Keyboard/F2",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "ToggleFullscreen = Keyboard/F11",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "SaveSelectedSaveState = Keyboard/F1",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "LoadSelectedSaveState = Keyboard/F3",
+      keyValue: `${value} = Keyboard/${hotkeysDefinition[key as Hotkey].keyboard}`,
       disableParamWithSameValue: true,
     },
   ]);
+
+export const replaceHotkeyConfig: SectionReplacement = (sections) =>
+  replaceSection(sections, "[Hotkeys]", getHotkeyParams());
 
 export const replaceAutoUpdaterConfig: SectionReplacement = (sections) =>
   replaceSection(sections, "[AutoUpdater]", [
     { keyValue: "CheckAtStartup = false" },
   ]);
 
-export const replaceMainConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, "[Main]", [
-    { keyValue: "ConfirmPowerOff = false" },
-    { keyValue: "SetupWizardIncomplete = false" },
-  ]);
+export const replaceMainConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const rewind = emulatorSettings?.rewind || defaultRewind;
+
+    return replaceSection(sections, "[Main]", [
+      { keyValue: "ConfirmPowerOff = false" },
+      { keyValue: "SetupWizardIncomplete = false" },
+      { keyValue: `RewindEnable = ${rewind}` },
+      { keyValue: "FastForwardSpeed = 3" },
+    ]);
+  };
 
 export const replaceGameListConfig =
   (psxRomsPath: string): SectionReplacement =>
@@ -449,11 +465,64 @@ const readConfigFile = (filePath: string) => {
   }
 };
 
+export const replaceGpuConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const resolution = emulatorSettings?.resolution || defaultResolution;
+    const perspectiveCorrection =
+      emulatorSettings?.perspectiveCorrection || defaultPerspectiveCorrection;
+    const ntscTimings = emulatorSettings?.ntscTimings || defaultNtscTimings;
+
+    return replaceSection(sections, "[GPU]", [
+      {
+        keyValue: `ResolutionScale = ${resolution}`,
+      },
+      {
+        keyValue: `ForceNTSCTimings = ${ntscTimings}`,
+      },
+      {
+        keyValue: `PGXPEnable = ${perspectiveCorrection}`,
+      },
+      { keyValue: "PGXPCulling = true" },
+      { keyValue: "PGXPTextureCorrection = true" },
+      { keyValue: "PGXPColorCorrection = true" },
+      { keyValue: "PGXPPreserveProjFP = true" },
+    ]);
+  };
+
+export const replacePostProcessingConfig =
+  (shader: string): SectionReplacement =>
+  (sections) =>
+    replaceSection(sections, "[PostProcessing]", [
+      {
+        keyValue: `Enabled = ${shader !== defaultShader}`,
+      },
+      { keyValue: "StageCount = 1" },
+    ]);
+
+export const replacePostProcessingStage1Config =
+  (shader: string): SectionReplacement =>
+  (sections) =>
+    replaceSection(
+      sections,
+      "[PostProcessing/Stage1]",
+      shader !== defaultShader
+        ? [
+            {
+              keyValue: `ShaderName = ${shader}`,
+            },
+          ]
+        : [],
+    );
+
 export const replaceConfigSections = (
   psxRomsPath: string,
   gameName: string,
   biosFiles: DetectedRequiredFile[],
+  emulatorSettings?: AdvancedSettings,
 ) => {
+  const shader = emulatorSettings?.shader || defaultShader;
+
   const filePath = getConfigFilePath();
   const fileContent = readConfigFile(filePath);
 
@@ -463,26 +532,34 @@ export const replaceConfigSections = (
     sections,
     replaceInputSourcesConfig,
     replaceControllerPortsConfig(gameName),
-    replaceMainConfig,
+    replaceMainConfig(emulatorSettings),
+    replaceGpuConfig(emulatorSettings),
     replaceBiosConfig(biosFiles),
     replaceGamepadConfig(gameName),
     replaceHotkeyConfig,
     replaceAutoUpdaterConfig,
     replaceGameListConfig(psxRomsPath),
     replaceUiConfig,
+    replacePostProcessingConfig(shader),
+    replacePostProcessingStage1Config(shader),
   ).join(EOL);
 
   writeConfig(filePath, fileContentNew);
 };
 
-const getConfigFileBasePath = () => {
-  if (isWindows()) {
-    return nodepath.join(homedir(), "Documents", "DuckStation");
-  } else {
+const getConfigFileBasePath = handleOperatingSystem({
+  windows: () => nodepath.join(homedir(), "Documents", "DuckStation"),
+  linux: () => {
     const { data } = envPaths("duckstation", { suffix: "" });
     return nodepath.join(data);
-  }
-};
+  },
+});
+
+const defaultResolution = "1";
+const defaultPerspectiveCorrection = "false";
+const defaultNtscTimings = "false";
+const defaultRewind = "false";
+const defaultShader = "false";
 
 export const duckstation: Application = {
   id: applicationId,
@@ -522,7 +599,7 @@ export const duckstation: Application = {
         },
         {
           filename: "openbios.bin",
-          hash: "bc36eb489efc42a08559e50daf5d9307056fc6f31253f37b1b912ff28fb731c9",
+          hash: "a4d652361a78705eff12c9d28f73432ed67760f1cf4d1ed822e909fc63411d92",
         },
       ],
     },
@@ -535,9 +612,16 @@ export const duckstation: Application = {
     categoryData,
     entryData,
     biosFiles,
+    emulatorSettings,
   }) => {
     const psxRomsPath = nodepath.join(categoriesPath, categoryData.name);
-    replaceConfigSections(psxRomsPath, entryData.name, biosFiles!);
+
+    replaceConfigSections(
+      psxRomsPath,
+      entryData.name,
+      biosFiles!,
+      emulatorSettings,
+    );
 
     const optionParams = [];
     if (fullscreen) {
@@ -549,4 +633,51 @@ export const duckstation: Application = {
   },
   bundledBiosOpenSource: true,
   bundledPath,
+  settings: {
+    resolution: {
+      label: "Internal Resolution",
+      options: [
+        { name: "Native", value: defaultResolution },
+        { name: "HD", value: "2" },
+        { name: "FHD", value: "3" },
+        { name: "QHD", value: "4" },
+        { name: "QHD+", value: "5" },
+        { name: "4K UHD", value: "6" },
+      ],
+    },
+    perspectiveCorrection: {
+      label: "Perspective Correction",
+      options: [
+        { name: "Off", value: defaultPerspectiveCorrection },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    ntscTimings: {
+      label: "Force NTSC Timings",
+      options: [
+        { name: "Off", value: defaultNtscTimings },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    rewind: {
+      label: "Activate Rewind",
+      options: [
+        { name: "Off", value: defaultRewind },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "CRT Lottes 2", value: "CRTLottes2" },
+        { name: "CRT Hyllian", value: "dolphinfx/crt/CRT-HYLLIAN" },
+        { name: "CRT New Pixie", value: "CRT-NewPixie" },
+      ],
+    },
+  },
+  hotkeys,
 };

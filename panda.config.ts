@@ -175,6 +175,8 @@ const config: Config = {
         2: { value: "2rem" },
         3: { value: "3rem" },
         4: { value: "5rem" },
+        5: { value: "7rem" },
+        6: { value: "10rem" },
       },
       sizes: {
         1: { value: "1rem" },

@@ -14,21 +14,34 @@ import {
 import fs from "node:fs";
 import { defaultSettings } from "./defaultSettings.js";
 import { envPaths } from "../../../envPaths.server.js";
-import { isWindows } from "../../../operationsystem.server.js";
+import { handleOperatingSystem } from "../../../operationsystem.server.js";
 import { disableSetting, getSetting } from "./getSettings.js";
 import { getGamepad, getVirtualGamepad } from "./getVirtualGamepad.js";
 import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  hotkeysDefinition,
+} from "../../../../types/hotkeys.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "azahar";
-const bundledPath = isWindows()
-  ? nodepath.join(applicationId, "azahar.exe")
-  : nodepath.join(applicationId, `${applicationId}.AppImage`);
+
+const bundledPath = handleOperatingSystem({
+  windows: nodepath.join(applicationId, "azahar.exe"),
+  mac: nodepath.join(applicationId, "Azahar.app"),
+  linux: nodepath.join(applicationId, `${applicationId}.AppImage`),
+});
 
 const configFileName = "qt-config.ini";
+const configPathRelative = handleOperatingSystem({
+  mac: nodepath.join("config", configFileName),
+  linux: nodepath.join(configFileName),
+});
 
 const getConfigFilePath = () =>
-  nodepath.join(emulatorsConfigDirectory, applicationId, configFileName);
+  nodepath.join(emulatorsConfigDirectory, applicationId, configPathRelative);
 
 export const replaceGamepadConfig: SectionReplacement = (sections) => {
   const gamepad = getGamepad();
@@ -42,29 +55,41 @@ export const replaceMiscellaneousConfig: SectionReplacement = (sections) =>
     ...getSetting("check_for_update_on_start", false),
   ]);
 
+const hotkeys: ApplicationHotkeys = {
+  "Fast Forward": "Toggle%20Per-Application%20Speed",
+  "Load State": "Quick%20Load",
+  "Save State": "Quick%20Save",
+  Fullscreen: "Fullscreen",
+  "Swap Screen": "Swap%20Screens",
+};
+
+const getHotkeyParams = () =>
+  Object.entries(hotkeys).flatMap(([key, value]) => [
+    ...getSetting(
+      `Shortcuts\\Main%20Window\\${value}\\KeySeq`,
+      hotkeysDefinition[key as Hotkey].keyboard,
+      false,
+    ),
+  ]);
+
 // TODO: implement `disable param with same value` with setting the default value
 export const replaceUiConfig =
   (n3dsRomsPath: string): SectionReplacement =>
   (sections) =>
     replaceSection(sections, "[UI]", [
-      ...getSetting("confirmClose", false),
-      ...getSetting(
-        "Shortcuts\\Main%20Window\\Fullscreen\\KeySeq",
-        "F2",
-        false,
-      ),
-      ...getSetting(
-        "Shortcuts\\Main%20Window\\Quick%20Save\\KeySeq",
-        "F1",
-        false,
-      ),
-      ...getSetting(
-        "Shortcuts\\Main%20Window\\Quick%20Load\\KeySeq",
-        "F3",
-        false,
-      ),
+      ...getHotkeyParams(),
+
       ...disableSetting("Shortcuts\\Main%20Window\\Load%20Amiibo\\KeySeq"),
       ...disableSetting("Shortcuts\\Main%20Window\\Remove%20Amiibo\\KeySeq"),
+      ...disableSetting(
+        "Shortcuts\\Main%20Window\\Continue\\Pause%20Emulation\\KeySeq",
+      ),
+      ...disableSetting(
+        "Shortcuts\\Main%20Window\\Restart%20Emulation\\KeySeq",
+      ),
+      ...disableSetting("Shortcuts\\Main%20Window\\Stop%20Emulation\\KeySeq"),
+
+      ...getSetting("confirmClose", false),
       ...getSetting("firstStart", false),
       ...getSetting("saveStateWarning", false),
       { keyValue: `Paths\\romsPath=${n3dsRomsPath}` },
@@ -85,7 +110,32 @@ const readConfigFile = (filePath: string) => {
   }
 };
 
-export const replaceConfigSections = (n3dsRomsPath: string) => {
+export const replaceRendererConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const resolution = emulatorSettings?.resolution || defaultResolution;
+
+    return replaceSection(sections, "[Renderer]", [
+      ...getSetting("resolution_factor", resolution),
+    ]);
+  };
+
+export const replaceLayoutConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const screenLayout = emulatorSettings?.screenLayout || defaultResolution;
+
+    return replaceSection(sections, "[Layout]", [
+      ...getSetting("layout_option", screenLayout),
+      ...getSetting("swap_screen", false),
+      ...getSetting("small_screen_position", "7"),
+    ]);
+  };
+
+export const replaceConfigSections = (
+  n3dsRomsPath: string,
+  emulatorSettings?: AdvancedSettings,
+) => {
   const filePath = getConfigFilePath();
   const fileContent = readConfigFile(filePath);
 
@@ -95,21 +145,31 @@ export const replaceConfigSections = (n3dsRomsPath: string) => {
     sections,
     replaceUiConfig(n3dsRomsPath),
     replaceGamepadConfig,
+    replaceLayoutConfig(emulatorSettings),
     replaceMiscellaneousConfig,
+    replaceRendererConfig(emulatorSettings),
   ).join(EOL);
 
   writeConfig(filePath, fileContentNew);
 };
 
-const getConfigFileBasePath = () => {
-  if (isWindows()) {
+const getConfigFileBasePath = handleOperatingSystem({
+  windows: () => {
     const { config } = envPaths("Azahar", { suffix: "" });
     return nodepath.join(config);
-  } else {
+  },
+  mac: () => {
+    const { data } = envPaths("Azahar", { suffix: "" });
+    return nodepath.join(data);
+  },
+  linux: () => {
     const { config } = envPaths("azahar", { suffix: "emu" });
     return nodepath.join(config);
-  }
-};
+  },
+});
+
+const defaultResolution = "1";
+const defaultScreenLayout = "0";
 
 export const azahar: Application = {
   id: applicationId,
@@ -118,7 +178,7 @@ export const azahar: Application = {
   defineEnvironmentVariables: () => ({ ...sdlGameControllerConfig }),
   configFile: {
     basePath: getConfigFileBasePath(),
-    files: [configFileName],
+    files: [configPathRelative],
   },
   createOptionParams: ({
     settings: {
@@ -126,9 +186,10 @@ export const azahar: Application = {
       general: { categoriesPath },
     },
     categoryData,
+    emulatorSettings,
   }) => {
     const n3dsRomsPath = nodepath.join(categoriesPath, categoryData.name);
-    replaceConfigSections(n3dsRomsPath);
+    replaceConfigSections(n3dsRomsPath, emulatorSettings);
 
     const optionParams = [];
     if (fullscreen) {
@@ -139,4 +200,28 @@ export const azahar: Application = {
     return optionParams;
   },
   bundledPath,
+  settings: {
+    resolution: {
+      label: "Internal Resolution",
+      options: [
+        { name: "Native", value: defaultResolution },
+        { name: "HD", value: "3" },
+        { name: "FHD", value: "5" },
+        { name: "QHD", value: "6" },
+        { name: "QHD+", value: "7" },
+        { name: "4K UHD", value: "9" },
+      ],
+    },
+    screenLayout: {
+      label: "Screen Layout",
+      options: [
+        { name: "Default", value: defaultScreenLayout },
+        { name: "Single Screen", value: "1" },
+        { name: "Top Screen large", value: "2" },
+        { name: "Side by Side", value: "3" },
+        { name: "Hybrid", value: "5" },
+      ],
+    },
+  },
+  hotkeys,
 };

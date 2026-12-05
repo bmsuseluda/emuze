@@ -3,6 +3,77 @@ import type { Appearance } from "../types/jsonFiles/settings/appearance.js";
 import { FileDataCache } from "./FileDataCache.server.js";
 import type { Advanced } from "../types/jsonFiles/settings/advanced.js";
 
+export interface SystemSettingOption {
+  name: string;
+  value: string;
+}
+
+export interface SystemSetting {
+  label: string;
+  options: SystemSettingOption[];
+  isSwitch?: boolean;
+}
+
+type OptionsAsSwitch = [
+  { name: "Off"; value: string },
+  { name: "On"; value: string },
+];
+
+export interface SettingEmulator extends SystemSetting {
+  label: "Emulator";
+  options: { name: string; value: string }[];
+}
+
+type Resolution = "Native" | "HD" | "FHD" | "QHD" | "QHD+" | "4K UHD";
+export interface SettingResolution extends SystemSetting {
+  label: "Internal Resolution";
+  options: {
+    name: Resolution | `${Resolution} | ${Resolution}`;
+    value: string;
+  }[];
+}
+
+type Shader = "Off" | `CRT ${string}` | `LCD ${string}` | `${string} Filter`;
+export interface SettingShader extends SystemSetting {
+  label: "Shader";
+  options: { name: Shader; value: string }[];
+}
+
+export interface SettingPerspectiveCorrection extends SystemSetting {
+  label: "Perspective Correction";
+  options: OptionsAsSwitch;
+  isSwitch: true;
+}
+
+export interface SettingNtscTimings extends SystemSetting {
+  label: "Force NTSC Timings";
+  options: OptionsAsSwitch;
+  isSwitch: true;
+}
+
+export interface SettingRewind extends SystemSetting {
+  label: "Activate Rewind";
+  options: OptionsAsSwitch;
+  isSwitch: true;
+}
+
+export type ScreenLayout =
+  "Default" | "Single Screen" | "Top Screen large" | "Side by Side" | "Hybrid";
+export interface SettingScreenLayout extends SystemSetting {
+  label: "Screen Layout";
+  options: { name: ScreenLayout; value: string }[];
+}
+
+export type SystemSettings = Partial<{
+  emulator: SettingEmulator;
+  resolution: SettingResolution;
+  shader: SettingShader;
+  screenLayout: SettingScreenLayout;
+  rewind: SettingRewind;
+  ntscTimings: SettingNtscTimings;
+  perspectiveCorrection: SettingPerspectiveCorrection;
+}>;
+
 export type SettingsID = "general" | "appearance" | "advanced" | "about";
 
 export interface Category {
@@ -13,6 +84,11 @@ export interface Category {
 
 export const categories = [
   {
+    id: "advanced",
+    name: "Advanced",
+    to: "advanced",
+  },
+  {
     id: "general",
     name: "General",
     to: "general",
@@ -21,11 +97,6 @@ export const categories = [
     id: "appearance",
     name: "Appearance",
     to: "appearance",
-  },
-  {
-    id: "advanced",
-    name: "Advanced",
-    to: "advanced",
   },
   {
     id: "about",

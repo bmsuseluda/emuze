@@ -1,5 +1,5 @@
 import type { ChildProcess } from "node:child_process";
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import nodepath from "node:path";
 
 import type { Category } from "../../types/jsonFiles/category.js";
@@ -18,6 +18,7 @@ import { bundledEmulatorsPathBase } from "../bundledEmulatorsPath.server.js";
 import { mednafen } from "../applicationsDB.server/applications/mednafen/index.js";
 import type { DetectedRequiredFile } from "../applicationsDB.server/types.js";
 import { getRequiredFiles } from "../applicationsDB.server/checkRequiredFiles.js";
+import { EMUZE_IS_LINUX, EMUZE_IS_WINDOWS } from "../operationsystem.server.js";
 
 vi.mock("electron");
 vi.mock("@kmamal/sdl");
@@ -47,8 +48,10 @@ describe("execute.server", () => {
         callback(0);
         return childProcessMocked;
       },
+      stdout: null,
+      stderr: null,
     } as ChildProcess;
-    vi.mocked(execFile).mockReturnValue(childProcessMocked);
+    vi.mocked(spawn).mockReturnValue(childProcessMocked);
   });
 
   describe("executeApplication", () => {
@@ -57,7 +60,7 @@ describe("execute.server", () => {
     ];
     describe("executeApplicationOnWindows", () => {
       beforeEach(() => {
-        vi.stubEnv("EMUZE_IS_WINDOWS", "true");
+        vi.stubEnv(EMUZE_IS_WINDOWS, "true");
         vi.mocked(readGeneral).mockReturnValue({
           ...general,
         });
@@ -80,15 +83,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
       });
 
@@ -100,15 +99,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
         expect(process.env.MEDNAFEN_HOME).toBe(nodepath.dirname(mednafenPath));
       });
@@ -116,7 +111,7 @@ describe("execute.server", () => {
 
     describe("executeApplicationOnLinux", () => {
       beforeEach(() => {
-        vi.stubEnv("EMUZE_IS_WINDOWS", "false");
+        vi.stubEnv(EMUZE_IS_LINUX, "true");
         vi.mocked(readGeneral).mockReturnValue({
           ...general,
         });
@@ -140,15 +135,11 @@ describe("execute.server", () => {
 
         await startGame(pcenginecd.id, entry);
 
-        expect(execFile).toHaveBeenCalledWith(
+        expect(spawn).toHaveBeenCalledWith(
           mednafenPath,
           expect.arrayContaining([
             createAbsoluteEntryPath(pcenginecd.name, entry.path),
           ]),
-          {
-            encoding: "utf8",
-          },
-          expect.anything(),
         );
       });
     });

@@ -16,9 +16,11 @@ import type { FocusElement } from "../types/focusElement.js";
 import {
   useInputBack,
   useInputConfirmation,
+  useInputSettings,
 } from "../hooks/useDirectionalInput/index.js";
 import { CheckboxRow } from "../containers/CheckboxRow/index.js";
 import { useAppearance } from "../hooks/useAppearance/index.js";
+import { useCloseSettings } from "../hooks/useCloseSettings/index.js";
 
 const actionIds = {
   save: "save",
@@ -92,6 +94,7 @@ export default function Appearance() {
     onSelectEntry: selectEntry,
     isInFocus,
     onLeftOverTheEdge,
+    loop: true,
   });
 
   const onBack = useCallback(() => {
@@ -122,6 +125,8 @@ export default function Appearance() {
     [isInFocus, switchFocus, setSelectedEntry],
   );
 
+  const { handleClose } = useCloseSettings(focus);
+  useInputSettings(handleClose);
   useInputConfirmation(onToggle);
   useInputBack(onBack);
 

@@ -1,5 +1,4 @@
-import type { ExecFileException } from "node:child_process";
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import nodepath from "node:path";
 import type { Category, Entry } from "../types/jsonFiles/category.js";
@@ -13,7 +12,6 @@ import { readCategory } from "./categoryDataCache.server.js";
 import { log } from "./debug.server.js";
 import { setErrorDialog } from "./errorDialog.server.js";
 import { addToLastPlayedCached } from "./lastPlayed.server.js";
-import { isWindows } from "./operationsystem.server.js";
 import {
   readAdvanced,
   readAppearance,
@@ -23,7 +21,10 @@ import {
   registerCloseGameOnKeyboardEvent,
   unregisterCloseGameOnKeyboardEvent,
 } from "./closeGame.server.js";
-import { setGameIsRunningChildProcess } from "./gameIsRunning.server.js";
+import {
+  closeGameTriggered,
+  setGameIsRunningChildProcess,
+} from "./gameIsRunning.server.js";
 import { bundledEmulatorsPathBase } from "./bundledEmulatorsPath.server.js";
 import {
   createEmuzeFolderIfNotExist,
@@ -33,57 +34,44 @@ import {
 import { setFocusOnElectronWindow } from "./importElectron.server.js";
 import { getRequiredFiles } from "./applicationsDB.server/checkRequiredFiles.js";
 import { createRequiredSystemFolderStructure } from "./createSystemFolders.server.js";
+import { registerHotkeysOnGamepadEvents } from "./hotkeys.server.js";
 
-type ExecFileCallback = (
-  error: ExecFileException | null,
-  stdout: string,
-  stderr: string,
-) => void;
-
-const execFileCallback =
-  (reject: (reason: ExecFileException) => void): ExecFileCallback =>
-  (error, stdout, stderr) => {
-    if (error) {
-      log("error", "executeApplication", stderr, error);
-      if (
-        !isWindows() &&
-        error.signal !== "SIGKILL" &&
-        error.signal !== "SIGABRT" &&
-        error.signal !== "SIGHUP" &&
-        !(
-          error.signal === null &&
-          stderr.includes("FUSE loop exited with error: 1")
-        )
-      ) {
-        reject(error);
-      }
-    }
-    if (stdout && stdout.length > 0) {
-      log("debug", stdout);
-    }
-  };
+const executeMacAppFile = (file: string, args: string[]) =>
+  spawn("open", ["-W", file, "--args", ...args]);
 
 const executeApplication = (file: string, args: string[]) => {
   return new Promise<void>((resolve, reject) => {
     log("debug", "params", args);
-    const childProcess = execFile(
-      file,
-      args,
-      {
-        encoding: "utf8",
-      },
-      execFileCallback(reject),
-    );
+    const childProcess = file.endsWith(".app")
+      ? executeMacAppFile(file, args)
+      : spawn(file, args);
+
+    let errorBuffer = "";
+
     setGameIsRunningChildProcess(childProcess);
 
     registerCloseGameOnKeyboardEvent();
 
-    childProcess.on("exit", () => {
+    childProcess.stdout?.on("data", (data) => {
+      log("debug", `stdout: ${data}`);
+    });
+
+    childProcess.stderr?.on("data", (data: string) => {
+      log("error", `stderr: ${data}`);
+      errorBuffer += data;
+    });
+
+    childProcess.on("exit", (code: number | null) => {
       unregisterCloseGameOnKeyboardEvent();
 
       setTimeout(() => {
         setGameIsRunningChildProcess();
-        resolve();
+        log("debug", "exitCode", code);
+        if (!!code && errorBuffer.length > 0) {
+          reject(errorBuffer);
+        } else {
+          resolve();
+        }
         setFocusOnElectronWindow();
       }, 1000);
     });
@@ -205,6 +193,9 @@ export const startGame = async (
           allRequired: true,
         });
 
+        const emulatorSettings =
+          settings.advanced?.[`${categoryData.id}/${applicationData.id}`];
+
         createRequiredSystemFolderStructure(
           systemFolderPath,
           requiredSystemFolderStructure,
@@ -221,11 +212,16 @@ export const startGame = async (
                 applicationPath,
                 biosFiles,
                 otherRequiredFiles,
+                emulatorSettings,
               })
             : [];
 
         environmentVariables();
         const optionParams = getOptionParams();
+        registerHotkeysOnGamepadEvents(
+          applicationData.hotkeys,
+          applicationData.hotkeyOverwrites,
+        );
         syncFromEmuzeFolderToEmulatorFolder(id, configFile);
 
         await executeBundledApplication({
@@ -240,10 +236,19 @@ export const startGame = async (
         addToLastPlayedCached(parentEntryData || entryData, systemId);
       } catch (error) {
         log("error", "executeApplication", error);
-        if (error instanceof Error) {
-          setErrorDialog(`Launch failed`, error.message);
+
+        if (!closeGameTriggered) {
+          if (error instanceof Error) {
+            setErrorDialog(`Launch failed`, error.message);
+          }
+          if (error instanceof Buffer) {
+            setErrorDialog(`Launch failed`, error.toString());
+          }
+          if (typeof error === "string") {
+            setErrorDialog(`Launch failed`, error);
+          }
+          throw new Error();
         }
-        throw new Error();
       }
     } else {
       setErrorDialog(

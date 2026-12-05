@@ -23,10 +23,10 @@ const iconMapping: Record<
     y: PlaystationTriangle,
   },
   Nintendo: {
-    a: Xboxa,
-    b: Xboxb,
-    x: Xboxx,
-    y: Xboxy,
+    a: Xboxb,
+    b: Xboxa,
+    x: Xboxy,
+    y: Xboxx,
   },
   XBox: {
     a: Xboxa,
