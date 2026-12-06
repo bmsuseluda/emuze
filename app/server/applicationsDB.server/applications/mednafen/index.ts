@@ -26,8 +26,7 @@ const hotkeys: ApplicationHotkeys = {
   "Save State": "save_state",
   "Emulator Menu": "toggle_help",
   Fullscreen: "toggle_fs",
-  // TODO: add if hotkeyActivateRewindToggle can be activated on startup
-  // Rewind: "state_rewind"
+  Rewind: "state_rewind",
 };
 
 const getHotkeyParams = () =>
@@ -36,15 +35,16 @@ const getHotkeyParams = () =>
     getKeyboardKey(hotkeysDefinition[key as Hotkey].keyboard),
   ]);
 
+const toggleRewindKey = "F6";
+
 const getSharedMednafenOptionParams: OptionParamFunction = ({
   settings: {
     appearance: { fullscreen },
   },
 }) => {
-  // TODO: need to be pressed on startup
   const hotkeyActivateRewindToggle = [
     "-command.toggle_state_rewind",
-    getKeyboardKey("F6"),
+    getKeyboardKey(toggleRewindKey),
   ];
   const fastForwardAsToggle = ["-fftoggle", "1"];
   const disabledHotkeys = [
@@ -107,9 +107,15 @@ export const mednafen: Application = {
   createOptionParams: getSharedMednafenOptionParams,
   bundledPath,
   hotkeys,
+  hotkeysOnStartup: ({ emulatorSettings }) => {
+    const rewindActive = emulatorSettings?.rewind === "true";
+
+    return rewindActive ? [toggleRewindKey] : [];
+  },
 };
 
 const defaultShader = "none";
+const defaultRewind = "false";
 
 export const shaderSetting = {
   shader: {
@@ -119,6 +125,17 @@ export const shaderSetting = {
       { name: "SABR Filter", value: "sabr" },
       { name: "CRT Goat", value: "goat" },
     ],
+  },
+} satisfies SystemSettings;
+
+export const activateRewindSetting = {
+  rewind: {
+    label: "Activate Rewind",
+    options: [
+      { name: "Off", value: defaultRewind },
+      { name: "On", value: "true" },
+    ],
+    isSwitch: true,
   },
 } satisfies SystemSettings;
 
@@ -222,7 +239,7 @@ export const mednafenSaturn: Application = {
     },
   ],
   bundledBiosOpenSource: true,
-  settings: { ...shaderSetting },
+  settings: { ...activateRewindSetting, ...shaderSetting },
 };
 
 export const mednafenPcEngineCD: Application = {
@@ -274,5 +291,5 @@ export const mednafenPcEngineCD: Application = {
       ],
     },
   ],
-  settings: { ...shaderSetting },
+  settings: { ...activateRewindSetting, ...shaderSetting },
 };

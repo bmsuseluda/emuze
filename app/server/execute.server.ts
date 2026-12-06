@@ -34,7 +34,10 @@ import {
 import { setFocusOnElectronWindow } from "./importElectron.server.js";
 import { getRequiredFiles } from "./applicationsDB.server/checkRequiredFiles.js";
 import { createRequiredSystemFolderStructure } from "./createSystemFolders.server.js";
-import { registerHotkeysOnGamepadEvents } from "./hotkeys.server.js";
+import {
+  registerHotkeysOnGamepadEvents,
+  triggerHotkeysOnStartup,
+} from "./hotkeys.server.js";
 
 const executeMacAppFile = (file: string, args: string[]) =>
   spawn("open", ["-W", file, "--args", ...args]);
@@ -162,6 +165,7 @@ export const startGame = async (
         bundledPath,
         bundledBiosOpenSource,
         requiredSystemFolderStructure,
+        hotkeysOnStartup,
       } = applicationData;
 
       createEmuzeFolderIfNotExist(id, configFile);
@@ -223,6 +227,7 @@ export const startGame = async (
           applicationData.hotkeyOverwrites,
         );
         syncFromEmuzeFolderToEmulatorFolder(id, configFile);
+        triggerHotkeysOnStartup({ hotkeysOnStartup, emulatorSettings });
 
         await executeBundledApplication({
           bundledPath,

@@ -9,7 +9,11 @@ import type {
   AdvancedSettings,
 } from "../../types/jsonFiles/settings/advanced.js";
 import { SystemSettings } from "../settings.server.js";
-import { ApplicationHotkeys, HotkeyOverwrites } from "../../types/hotkeys.js";
+import {
+  ApplicationHotkeys,
+  HotkeyKeyboard,
+  HotkeyOverwrites,
+} from "../../types/hotkeys.js";
 
 export interface Settings {
   general: GeneralConfigured;
@@ -122,4 +126,9 @@ export interface Application {
   settings?: SystemSettings;
   hotkeys?: ApplicationHotkeys;
   hotkeyOverwrites?: HotkeyOverwrites;
+  hotkeysOnStartup?: ({
+    emulatorSettings,
+  }: {
+    emulatorSettings?: AdvancedSettings;
+  }) => HotkeyKeyboard[];
 }

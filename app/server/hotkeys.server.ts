@@ -5,9 +5,11 @@ import { KeyInput, Kimetra } from "kimetra";
 import {
   ApplicationHotkeys,
   Hotkey,
+  HotkeyKeyboard,
   HotkeyOverwrites,
   hotkeysDefinition,
 } from "../types/hotkeys.js";
+import { AdvancedSettings } from "../types/jsonFiles/settings/advanced.js";
 
 const kimetraSdlMapping = {
   F1: "f1",
@@ -63,5 +65,30 @@ export const registerHotkeysOnGamepadEvents = (
         kimetra.cleanup();
       }
     });
+  }
+};
+
+export const triggerHotkeysOnStartup = ({
+  hotkeysOnStartup: getHotkeyOnstartup,
+  emulatorSettings,
+}: {
+  hotkeysOnStartup?: ({
+    emulatorSettings,
+  }: {
+    emulatorSettings?: AdvancedSettings;
+  }) => HotkeyKeyboard[];
+  emulatorSettings?: AdvancedSettings;
+}) => {
+  const hotkeysOnStartup = getHotkeyOnstartup?.({ emulatorSettings });
+  if (hotkeysOnStartup?.at(0)) {
+    setTimeout(() => {
+      if (isGameRunning()) {
+        const kimetra = Kimetra();
+        hotkeysOnStartup.forEach((hotkeyOnStartup) => {
+          kimetra.keyDown(kimetraSdlMapping[hotkeyOnStartup]);
+        });
+        kimetra.cleanup();
+      }
+    }, 10000);
   }
 };
