@@ -46,13 +46,17 @@ const getControllerConfigFilePath = (index: number) =>
 const readDefaultConfigFile = () =>
   readXmlConfigFile(getDefaultConfigFilePath(), defaultConfig) as ConfigFile;
 
-const replaceDefaultConfigFile = (wiiuRomsPath: string) => {
+const replaceDefaultConfigFile = (
+  wiiuRomsPath: string,
+  wiiuMlcPath: string,
+) => {
   const fileContent = readDefaultConfigFile();
 
   const fileContentNew: ConfigFile = {
     ...fileContent,
     content: {
       ...fileContent?.content,
+      mlc_path: wiiuMlcPath,
       check_update: false,
       GamePaths: {
         Entry: wiiuRomsPath,
@@ -120,7 +124,7 @@ export const cemu: Application = {
     const wiiuRomsPath = nodepath.join(wiiuSystemFolderPath, "games");
     const wiiuMlcPath = nodepath.join(wiiuSystemFolderPath, "mlc");
 
-    replaceDefaultConfigFile(wiiuRomsPath);
+    replaceDefaultConfigFile(wiiuRomsPath, wiiuMlcPath);
     replaceControllerConfigFile();
 
     const optionParams = [...["--mlc", wiiuMlcPath]];
@@ -134,4 +138,8 @@ export const cemu: Application = {
     return optionParams;
   },
   bundledPath,
+  hotkeyOverwrites: {
+    Fullscreen: "F11",
+    "Swap Screen": "F2",
+  },
 };

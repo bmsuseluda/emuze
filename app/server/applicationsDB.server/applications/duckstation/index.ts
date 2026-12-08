@@ -626,7 +626,7 @@ export const duckstation: Application = {
     const optionParams = [];
     if (fullscreen) {
       optionParams.push("-fullscreen");
-      optionParams.push("-bigpicture");
+      optionParams.push("-nogui");
       optionParams.push("-batch");
     }
     return optionParams;

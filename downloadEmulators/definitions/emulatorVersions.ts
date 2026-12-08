@@ -3,10 +3,10 @@ import { isMac, isWindows } from "../../app/server/operationsystem.server.js";
 
 export const emulatorVersions = {
   ares: "148",
-  azahar: "2126.1.2",
+  azahar: "2127.1",
   cemu: "2.6",
-  dolphin: "2609a",
-  dosboxpure: "1.0-preview7",
+  dolphin: "2609b",
+  dosboxpure: "1.0-preview8",
   duckstation: "0.1-7371",
   eden: "0.2.1",
   flycast: "2.7",
@@ -15,9 +15,10 @@ export const emulatorVersions = {
   melonds: "1.1",
   pcsx2: "2.8.2",
   ppsspp: "1.20.4",
+  riverhorse: "1.5.0",
   rosaliesMupenGui: "0.9.1",
   rpcs3: "0.0.43-20541",
-  ryujinx: "1.3.3",
+  ryujinx: "1.4.0",
   scummvm: "2026.4.0",
   xemu: "0.8.139",
 } satisfies Record<ApplicationId, string>;
@@ -49,16 +50,16 @@ export const emulatorDownloads = {
   },
   azahar: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/Azahar-AppImage-Enhanced/releases/download/${emulatorVersions.azahar}%402026-10-01_1790876552/Azahar-${emulatorVersions.azahar}-anylinux-x86_64.AppImage`,
-      hash: "619e58b942e3ec9e0c618d70d062fa28d7f3c08cae621352e8eeaa65dc23f677",
+      url: `https://github.com/pkgforge-dev/Azahar-AppImage-Enhanced/releases/download/${emulatorVersions.azahar}%402026-12-08_1796714890/Azahar-${emulatorVersions.azahar}-anylinux-x86_64.AppImage`,
+      hash: "09bb53bafe1bfd57d559e94c96099f6f14edfe96b5323241cc64b93bb55e9aad",
     },
     Windows: {
-      url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar-windows-msys2-${emulatorVersions.azahar}.zip`,
-      hash: "e18a162e2e992cef406eccaa9de85d1940f93b460d670070c4235e91baa98249",
+      url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar-windows-mxe-${emulatorVersions.azahar}.zip`,
+      hash: "36fb9a0c76b12cf9a539a4061fa51f421de6ec1f0cc377b6cef2f3089675fede",
     },
     Mac: {
       url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar-macos-arm64-${emulatorVersions.azahar}.zip`,
-      hash: "c24dec2bd5111b7d79513d686c5aece6612cdbf9737b2e6ea99cfc426f1d4aef",
+      hash: "b4aa67f86ac69985d56f6e7e7d3b7e0c9e1e79411c761ace7f313a26aa839848",
     },
   },
   cemu: {
@@ -77,30 +78,30 @@ export const emulatorDownloads = {
   },
   dolphin: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/Dolphin-emu-AppImage/releases/download/${emulatorVersions.dolphin}%402026-10-22_1792688909/Dolphin_Emulator-${emulatorVersions.dolphin}-anylinux-x86_64.AppImage`,
-      hash: "46f94dfea10e8a480e98ac128276a6ce2761cf0308e67f66b11be80fc48565df",
+      url: `https://github.com/pkgforge-dev/Dolphin-emu-AppImage/releases/download/${emulatorVersions.dolphin}%402026-12-02_1796196889/Dolphin_Emulator-${emulatorVersions.dolphin}-anylinux-x86_64.AppImage`,
+      hash: "13e43bef88014e87611ac972420ba8ad1a9d5c64a4ff1eb9693a73a66fec8022",
     },
     Windows: {
       url: `https://dl.dolphin-emu.org/releases/${emulatorVersions.dolphin}/dolphin-${emulatorVersions.dolphin}-x64.7z`,
-      hash: "bbfd13bf9e6d2a4164a15c392b1f32a9b18150e5136746b388704608fbb60f76",
+      hash: "926eb7594d885b4fba8fd9807058d90618efab4b3d75d1ef297022ba14925133",
     },
     Mac: {
       url: `https://dl.dolphin-emu.org/releases/${emulatorVersions.dolphin}/dolphin-${emulatorVersions.dolphin}-universal.dmg`,
-      hash: "9a810043538f21b53cf8f8f747b1672df74895d3d6eb30940d96042823f20ecb",
+      hash: "d7a3464ae2b71106e9bce9f53dfdbf5a6a3df2637ee8f3f78234f77653eb0a64",
     },
   },
   dosboxpure: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/DOSBox-Pure-Unleashed-AppImage/releases/download/f0453b42b%402026-10-01_1790868062/DOSBox_Pure_Unleashed-f0453b42b-anylinux-x86_64.AppImage`,
-      hash: "c954eb201980bdbe866a2a0b5196127b8131f6ed99a41eb4a8927dcdd0cea462",
+      url: `https://github.com/pkgforge-dev/DOSBox-Pure-Unleashed-AppImage/releases/download/9c4e2067a%402026-12-02_1796194995/DOSBox_Pure_Unleashed-9c4e2067a-anylinux-x86_64.AppImage`,
+      hash: "e8d9dc79b03de681d6ae242e725b54b1c8470eb46c9c33a6ed0091a9992f67da",
     },
     Windows: {
       url: `https://codeberg.org/schelling/dosbox-pure-unleashed/releases/download/${emulatorVersions.dosboxpure}/dosbox_pure_unleashed-windows-64bit-${emulatorVersions.dosboxpure}.zip`,
-      hash: "84985ae6ae3163dd3b94432e549b163e35add07276315f0f70bc6e87e845644a",
+      hash: "02450802b7b4f16b7d82a507e875c726ec1b751b974ce4480bf8ba7d6ea0e12e",
     },
     Mac: {
       url: `https://codeberg.org/schelling/dosbox-pure-unleashed/releases/download/${emulatorVersions.dosboxpure}/dosbox_pure_unleashed-macos-arm64-${emulatorVersions.dosboxpure}.zip`,
-      hash: "ea97a438f272dae4c9617dc656ec8f6a2c4a4cd7f222e2fc9dffa4965ecf947b",
+      hash: "fadcb2e5eb341a4c99c93bc9bd8b6422a5f7c943b3ee84a9bf319ce740030c40",
     },
   },
   duckstation: {
@@ -113,7 +114,7 @@ export const emulatorDownloads = {
       hash: "b1036ea9dbf91609cef77daf03bdf2efce19b03ed3d6b4ea7c5c3396f5fc3b96",
     },
     Mac: {
-      url: `https://github.com/Kyuyrii/Duckstation-GPL/releases/download/v${emulatorVersions.duckstation}/duckstation-mac-release.zip`,
+      url: `https://github.com/Trixarian/duckstation-gpl/releases/download/preview/duckstation-mac-release.zip`,
       hash: "ba43916d31b495922c5089e4127c8f07df8fc05c712b985b823f43ead8ce1006",
     },
   },
@@ -212,6 +213,20 @@ export const emulatorDownloads = {
       hash: "bad86fc544a2c2fc5795d6a5832a8925d6db43e5789fe507f742305aaa357e17",
     },
   },
+  riverhorse: {
+    Linux: {
+      url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/Riverhorse-x64.AppImage`,
+      hash: "a33cf37cc02a4cca437baa0064b1e1ec528a9b583ed4fe618588f177caaec668",
+    },
+    Windows: {
+      url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/riverhorse-windows-x64-release.zip`,
+      hash: "0fa54d0074035fbf77c5a75b2edbc58e937cfebc840927fa5a14ce690e87d5a9",
+    },
+    Mac: {
+      url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/riverhorse-mac-release.zip`,
+      hash: "bdad83760339cb3587fad04397ce3488b75a1155dc710859cdf0a0196df3e03e",
+    },
+  },
   rosaliesMupenGui: {
     Linux: {
       url: `https://github.com/pkgforge-dev/RMG-AppImage-Enhanced/releases/download/${emulatorVersions.rosaliesMupenGui}-1%402026-11-04_1793785333/RMG-${emulatorVersions.rosaliesMupenGui}-1-anylinux-x86_64.AppImage`,
@@ -240,15 +255,15 @@ export const emulatorDownloads = {
   ryujinx: {
     Linux: {
       url: `https://git.ryujinx.app/projects/Ryubing/releases/download/${emulatorVersions.ryujinx}/ryujinx-${emulatorVersions.ryujinx}-x64.AppImage`,
-      hash: "b4511f46612276bb8490d7c30a017622854be75a06c1ca7a9728b71862d4822a",
+      hash: "2f7ec35dc40308b16f5356264544ea1a763090ec19d707d951c1f9df30cd9218",
     },
     Windows: {
       url: `https://git.ryujinx.app/projects/Ryubing/releases/download/${emulatorVersions.ryujinx}/ryujinx-${emulatorVersions.ryujinx}-win_x64.zip`,
-      hash: "50556677d4dd1b201d4dea4cf7d5586b5d83bf798402b704c5292e19e772a6de",
+      hash: "e0af45d3aa00ca05efba2fed9cab5016fa2e303c9f20c5aff8028b5a10823a61",
     },
     Mac: {
       url: `https://git.ryujinx.app/projects/Ryubing/releases/download/${emulatorVersions.ryujinx}/ryujinx-${emulatorVersions.ryujinx}-macos_universal.app.tar.gz`,
-      hash: "e4818bb84c98e0d3120691821e90772099e46101273d3f145ffdb10eee2c0dbb",
+      hash: "93d324e89101a29c00b499e53798c6d0732e416e08aeaf76b5ca484497864e94",
     },
   },
   scummvm: {
@@ -279,7 +294,7 @@ export const emulatorDownloads = {
       hash: "9817aaa5e187a698416271a6ddc083a40d7ff5e09c3231cff32a692638c7427d",
     },
   },
-} satisfies Partial<EmulatorDownloads>;
+} satisfies EmulatorDownloads;
 
 export const getOperatingsSystem = (): OperatingSystem => {
   if (isWindows()) {

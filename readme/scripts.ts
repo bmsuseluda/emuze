@@ -9,6 +9,7 @@ import type { Application } from "../app/server/applicationsDB.server/types.js";
 import { rosaliesMupenGui } from "../app/server/applicationsDB.server/applications/rmg/index.js";
 import { emulatorsBios } from "../downloadBiosOpenSource/downloadBiosOpenSource.js";
 import { eden } from "../app/server/applicationsDB.server/applications/eden/index.js";
+import { riverhorse } from "../app/server/applicationsDB.server/applications/riverhorse/index.js";
 
 const homepages: Record<ApplicationId, string> = {
   ares: "https://github.com/ares-emulator/ares",
@@ -25,6 +26,7 @@ const homepages: Record<ApplicationId, string> = {
   pcsx2: "https://github.com/PCSX2/pcsx2",
   ppsspp: "https://github.com/hrydgard/ppsspp",
   rpcs3: "https://github.com/RPCS3/rpcs3",
+  riverhorse: "https://github.com/thenotoriousfox/riverhorse",
   ryujinx: "https://git.ryujinx.app/ryubing/ryujinx",
   rosaliesMupenGui: "https://github.com/Rosalie241/RMG",
   scummvm: "https://github.com/scummvm/scummvm",
@@ -81,6 +83,13 @@ export const createSystemsTable = () =>
         return [
           createSystemsTableRow(category),
           createSystemsTableRow(category, eden),
+        ].join("\n");
+      }
+
+      if (category.id === "sonyplaystation") {
+        return [
+          createSystemsTableRow(category),
+          createSystemsTableRow(category, riverhorse),
         ].join("\n");
       }
 

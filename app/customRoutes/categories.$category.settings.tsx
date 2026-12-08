@@ -33,7 +33,12 @@ export const loader = ({ params }: Route.LoaderArgs) => {
     const system = categories[systemId];
     const application = system.getApplication();
 
-    if (system.settings || application.settings || application.hotkeys) {
+    if (
+      system.settings ||
+      application.settings ||
+      application.hotkeys ||
+      application.hotkeyOverwrites
+    ) {
       return { categoryName, settings, systemId };
     }
   }

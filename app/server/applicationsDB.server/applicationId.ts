@@ -27,6 +27,8 @@ export type ApplicationId =
   | "flycast"
   | "dosboxpure"
   /** sdl3 */
+  | "riverhorse"
+  /** sdl3 */
   | "rosaliesMupenGui"
   | "scummvm"
   /** sdl3 */

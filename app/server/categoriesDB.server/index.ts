@@ -48,13 +48,26 @@ import { aresPcEngine } from "../applicationsDB.server/applications/ares/systems
 import { aresSuperGrafx } from "../applicationsDB.server/applications/ares/systems/superGrafx.js";
 import { aresNeoGeoPocket } from "../applicationsDB.server/applications/ares/systems/neoGeoPocket.js";
 import { aresNeoGeoPocketColor } from "../applicationsDB.server/applications/ares/systems/neoGeoPocketColor.js";
+import {
+  isRiverhorseForPsx,
+  riverhorse,
+} from "../applicationsDB.server/applications/riverhorse/index.js";
 
 export const sonyplaystation: Category = {
   id: "sonyplaystation",
   names: ["Sony PlayStation", "PlayStation", "psx", "ps1", "psone"],
   igdbPlatformIds: [7],
-  getApplication: () => duckstation,
+  getApplication: () => (isRiverhorseForPsx() ? riverhorse : duckstation),
   hasAnalogStick: true,
+  settings: {
+    emulator: {
+      label: "Emulator",
+      options: [
+        { name: duckstation.name, value: duckstation.id },
+        { name: riverhorse.name, value: riverhorse.id },
+      ],
+    },
+  },
 };
 
 export const sonyplaystation2: Category = {

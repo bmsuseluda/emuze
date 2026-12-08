@@ -38,6 +38,7 @@ export const HotkeysRow = ({ hotkeys, ref, onClick }: Props) => {
   const [open, setOpen] = useState(false);
 
   const { gamepadType } = useGamepadConnected();
+  const inputDevice: InputDevice = gamepadType || "keyboard";
 
   const handleClick: MouseEventHandler<HTMLButtonElement> = (event) => {
     onClick?.(event);
@@ -50,7 +51,6 @@ export const HotkeysRow = ({ hotkeys, ref, onClick }: Props) => {
         createPortal(
           <ScrollableDialog
             list={hotkeys.map((hotkey) => {
-              const inputDevice: InputDevice = gamepadType || "keyboard";
               const hotkeyButtons = hotkey[inputDevice];
               const { id } = hotkey;
               return (

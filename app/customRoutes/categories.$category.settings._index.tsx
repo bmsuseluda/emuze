@@ -10,7 +10,12 @@ export const loader: LoaderFunction = ({ params }) => {
     const system = categories[systemId];
     const application = system.getApplication();
 
-    if (system.settings || application.settings || application.hotkeys) {
+    if (
+      system.settings ||
+      application.settings ||
+      application.hotkeys ||
+      application.hotkeyOverwrites
+    ) {
       throw redirect("advanced");
     }
   }

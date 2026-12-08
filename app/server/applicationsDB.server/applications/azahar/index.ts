@@ -174,7 +174,17 @@ const defaultScreenLayout = "0";
 export const azahar: Application = {
   id: applicationId,
   name: "Azahar",
-  fileExtensions: [".cci", ".zcia", ".zcci", ".z3dsx", ".zcxi", ".3ds"],
+  fileExtensions: [
+    ".cci",
+    ".zcia",
+    ".zcci",
+    ".z3dsx",
+    ".zcxi",
+    ".3ds",
+    ".bcxi",
+    ".bcci",
+    ".bcia",
+  ],
   defineEnvironmentVariables: () => ({ ...sdlGameControllerConfig }),
   configFile: {
     basePath: getConfigFileBasePath(),
@@ -193,9 +203,7 @@ export const azahar: Application = {
 
     const optionParams = [];
     if (fullscreen) {
-      // TODO: replace when issue is resolved https://github.com/azahar-emu/azahar/issues/2548
-      // optionParams.push("--fullscreen");
-      optionParams.push("-f");
+      optionParams.push("--fullscreen");
     }
     return optionParams;
   },

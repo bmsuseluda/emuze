@@ -160,7 +160,7 @@ export const defaultInputConfig: InputConfig = {
     button_a: "B",
   },
   version: 1,
-  backend: "GamepadSDL2",
+  backend: "GamepadSDL3",
   id: "0-d3af0003-054c-0000-6802-000011810000",
   controller_type: "ProController",
   player_index: "Player1",

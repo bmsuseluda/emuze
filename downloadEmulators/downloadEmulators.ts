@@ -263,7 +263,7 @@ export const downloadEmulators = async () => {
         const { url, hash } = donwloadManifest;
         const hashFromLatestArtifact =
           emulatorsManifestFromLatestArtifact?.[emulatorId as ApplicationId]
-            .hash;
+            ?.hash;
 
         if (hash === hashFromLatestArtifact) {
           console.log(`copy emulator from latest artifact: ${emulatorId}`);
