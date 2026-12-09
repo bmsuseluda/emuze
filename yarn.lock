@@ -1133,12 +1133,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@kmamal/sdl3@github:kmamal/node-sdl#v1.0.0-11":
-  version: 1.0.0-11
-  resolution: "@kmamal/sdl3@https://github.com/kmamal/node-sdl.git#commit=39620b5e2440456e0f16f99237924808048880ff"
+"@kmamal/sdl3@github:kmamal/node-sdl#v1.0.0-12":
+  version: 1.0.0-12
+  resolution: "@kmamal/sdl3@https://github.com/kmamal/node-sdl.git#commit=15246532348b7141fa18153d34023b5f661be4c1"
   dependencies:
     modern-tar: "npm:0.8.6"
-  checksum: 10/62b7359eca465176f1daedc35a760c37319814452487393a66e24bac0a5e4e10a5fc09df91f909af2b2d692163dffe97244d836a1ee7931ce1c45a77d5131533
+  checksum: 10/0b8442a41871c988b2e7eef8b46091619953c98eb1620e17e2e33510631c740eeed41182e16a926003cb4ba49e83bcd7b5edcdb94150d77eaf3ff378a26ac0ce
   languageName: node
   linkType: hard
 
@@ -5865,7 +5865,7 @@ __metadata:
     "@commitlint/config-conventional": "npm:21.2.4"
     "@felipecrs/decompress-tarxz": "npm:5.0.6"
     "@kmamal/sdl": "npm:0.11.13"
-    "@kmamal/sdl3": "github:kmamal/node-sdl#v1.0.0-11"
+    "@kmamal/sdl3": "github:kmamal/node-sdl#v1.0.0-12"
     "@pandacss/dev": "npm:2.6.0"
     "@pandacss/preset-base": "npm:2.6.0"
     "@playwright/test": "npm:1.63.0"

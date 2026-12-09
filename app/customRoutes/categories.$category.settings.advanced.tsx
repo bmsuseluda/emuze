@@ -250,6 +250,8 @@ export default function Advanced({
   useInputConfirmation(onToggle);
   useInputBack(onBack);
 
+  const emulatorKey = defaults?.emulator || "noEmulatorSwitch";
+
   return (
     <>
       <ListActionBarLayout
@@ -262,7 +264,7 @@ export default function Advanced({
           <ListActionBarLayout.ListActionBarContainer
             scrollSmooth
             list={
-              <FormBox ref={entryListRef}>
+              <FormBox ref={entryListRef} key={emulatorKey}>
                 {settings?.map(({ id, label, options, isSwitch }, index) => (
                   <li key={id}>
                     {isSwitch ? (

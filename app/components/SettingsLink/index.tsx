@@ -37,14 +37,9 @@ const Link = styled(RemixLink, {
 
 interface Props extends Omit<LinkProps, "to"> {
   to?: string;
-  visible?: boolean;
 }
 
-export const SettingsLink = ({
-  to = "settings",
-  visible = true,
-  ...rest
-}: Props) => (
+export const SettingsLink = ({ to = "settings", ...rest }: Props) => (
   <>
     <Link
       {...rest}
@@ -53,7 +48,7 @@ export const SettingsLink = ({
       title="Settings"
       prefetch="render"
       draggable={false}
-      style={{ display: visible ? "block" : "none" }}
+      style={{ display: "none" }}
     >
       <VscSettingsGear />
     </Link>

@@ -20,12 +20,9 @@ import { useLaunchButton } from "../hooks/useLaunchButton/index.js";
 import { Route } from "./+types/categories.lastPlayed.js";
 import { useAppearance } from "../hooks/useAppearance/index.js";
 import { shouldRevalidateCategoriesRoute } from "./shouldRevalidateCategoriesRoute.js";
-import { Button } from "../components/Button/index.js";
-import {
-  openSettingsId,
-  useOpenSettings,
-} from "../containers/SettingsLink/useOpenSettings.js";
-import { SettingsLink } from "../containers/SettingsLink/index.js";
+import { useOpenSettings } from "../containers/SettingsLink/useOpenSettings.js";
+import { settingsId } from "../containers/SettingsButton/settingsButtonId.js";
+import { SettingsButton } from "../containers/SettingsButton/index.js";
 
 export const loader = () => {
   const lastPlayed = readLastPlayed();
@@ -38,7 +35,7 @@ const importButtonId: ImportButtonId = "importGames";
 const actionIds = {
   launch: "launch",
   import: importButtonId,
-  openSettings: "openSettings",
+  openSettings: settingsId,
 };
 
 export const action: ActionFunction = async ({ request }) => {
@@ -113,7 +110,7 @@ export default function LastPlayed({
   const { launchButtonRef, onExecute } = useLaunchButton();
   const { alwaysGameNames } = useAppearance();
 
-  const { isInFocus, switchFocus, switchFocusBack, enableFocus } =
+  const { isInFocus, switchFocusBack, enableFocus } =
     useFocus<FocusElement>("main");
 
   const { enableGamepads } = useGamepadConnected();
@@ -166,21 +163,12 @@ export default function LastPlayed({
 
                 <ImportButton isInFocus={isInFocus} id={actionIds.import} />
 
-                <Button
-                  type="submit"
-                  name="_actionId"
-                  id={openSettingsId}
-                  value={actionIds.openSettings}
-                  style={{ display: "none" }}
-                >
-                  Open Settings
-                </Button>
+                <SettingsButton isInFocus={isInFocus} />
               </>
             }
           />
         </Form>
       </ListActionBarLayout>
-      <SettingsLink isInFocus={isInFocus} switchFocus={switchFocus} />
       <Outlet />
     </>
   );
