@@ -10,6 +10,7 @@ import nodepath from "node:path";
 import { readFilenames } from "../../../readWriteData.server.js";
 import type { ApplicationId } from "../../applicationId.js";
 import {
+  handleOperatingSystem,
   isWindows,
   replaceToPosixPathing,
 } from "../../../operationsystem.server.js";
@@ -19,11 +20,15 @@ import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { log } from "../../../debug.server.js";
 import { writeConfig } from "../../configFile.js";
 import { getVirtualGamepads } from "./getVirtualGamepads.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "dosboxpure";
-const bundledPath = isWindows()
-  ? nodepath.join(applicationId, "DOSBoxPure.exe")
-  : nodepath.join(applicationId, "DOSBoxPure.AppImage");
+
+const bundledPath = handleOperatingSystem({
+  windows: nodepath.join(applicationId, "DOSBoxPure.exe"),
+  mac: nodepath.join(applicationId, "DOSBoxPure.app.zip"),
+  linux: nodepath.join(applicationId, "DOSBoxPure.AppImage"),
+});
 
 const configFolderPath = nodepath.join(emulatorsConfigDirectory, applicationId);
 const configFileName = "DOSBoxPure.cfg";
@@ -145,13 +150,21 @@ const createPrepareBatFile = (
   return filePath;
 };
 
-const writeConfigFile = (fullscreen?: boolean) => {
+const defaultShader = "0";
+
+const writeConfigFile = (
+  emulatorSettings: AdvancedSettings,
+  fullscreen?: boolean,
+) => {
   const filePath = configFilePath;
   const fileContent = readConfigFile(filePath);
+
+  const shader = emulatorSettings?.shader || defaultShader;
 
   const fileContentNew = {
     ...fileContent,
     screen_fullscreen: fullscreen ? "true" : "false",
+    interface_crtfilter: shader,
     ...(!isWindows() ? getVirtualGamepads() : {}),
   };
 
@@ -166,8 +179,9 @@ const createOptionParams: OptionParamFunction = ({
   entryData: { path },
   categoryData,
   absoluteEntryPath,
+  emulatorSettings,
 }) => {
-  writeConfigFile(fullscreen);
+  writeConfigFile(emulatorSettings!, fullscreen);
 
   const workingDirectory = nodepath.join(
     categoriesPath,
@@ -194,15 +208,16 @@ const createOptionParams: OptionParamFunction = ({
   return optionParams;
 };
 
-const getConfigFileBasePath = () => {
-  if (isWindows()) {
+const getConfigFileBasePath = handleOperatingSystem({
+  windows: () => {
     const { config } = envPaths("DOSBoxPure", { suffix: "" });
     return nodepath.join(config, "..");
-  } else {
+  },
+  linux: () => {
     const { config } = envPaths("DOSBoxPure", { suffix: "" });
     return nodepath.join(config);
-  }
-};
+  },
+});
 
 export const dosboxpure: Application = {
   id: applicationId,
@@ -218,4 +233,21 @@ export const dosboxpure: Application = {
   createOptionParams,
   findEntryName: findDosGameName,
   bundledPath,
+  settings: {
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "CRT TV", value: "2" },
+        { name: "CRT VGA", value: "5" },
+      ],
+    },
+  },
+  hotkeyOverwrites: {
+    "Fast Forward": ["LCTRL", "F3"],
+    "Save State": ["LCTRL", "F5"],
+    "Load State": ["LCTRL", "F9"],
+    Fullscreen: ["LCTRL", "F7"],
+    "Emulator Menu": ["LCTRL", "F12"],
+  },
 };

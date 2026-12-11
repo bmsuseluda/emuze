@@ -3,6 +3,9 @@ import sdl3 from "@kmamal/sdl3";
 import { log } from "../debug.server.js";
 import {
   eightBitDoPro2,
+  eightBitDoPro2Dinput,
+  gamecubeAdapter,
+  gamepadN64,
   gamepadPs4,
   type GamepadType,
 } from "../../types/gamepad.js";
@@ -99,6 +102,20 @@ class GamepadManager {
     }
   }
 
+  sf30pro = { vendor: 11720, product: 24576 };
+  f30 = { vendor: 11720, product: 43793 };
+
+  private isOneOf = (
+    gamepads: Pick<Sdl.Gamepad.Device, "vendor" | "product">[],
+    actualGamepad: Sdl.Gamepad.Device | Sdl.Joystick.Device,
+  ) => {
+    const { vendor, product } = actualGamepad;
+
+    return gamepads.find(
+      (gamepad) => gamepad.vendor === vendor && gamepad.product === product,
+    );
+  };
+
   getGamepadType = (
     controller: Sdl.Gamepad.Device,
     joystick?: Sdl.Joystick.Device,
@@ -113,28 +130,39 @@ class GamepadManager {
         case "nintendoSwitchJoyconLeft":
         case "nintendoSwitchJoyconRight":
         case "nintendoSwitchJoyconPair":
-        case "nintendoSwitchPro": {
+        case "nintendoSwitchPro":
+        case "gamecube": {
           return "Nintendo";
         }
-        default:
-          return "XBox";
+        case "steam": {
+          return "Steam";
+        }
       }
     }
 
-    const { vendor, product } = joystick || controller;
+    const gamepad = joystick || controller;
 
-    switch (vendor) {
-      case 1406: {
+    if (
+      this.isOneOf(
+        [
+          eightBitDoPro2,
+          eightBitDoPro2Dinput,
+          gamecubeAdapter,
+          this.sf30pro,
+          this.f30,
+        ],
+        gamepad,
+      )
+    ) {
+      return "Nintendo";
+    }
+
+    switch (gamepad.vendor) {
+      case gamepadN64.vendor: {
         return "Nintendo";
       }
       case gamepadPs4.vendor: {
         return "PlayStation";
-      }
-      case eightBitDoPro2.vendor: {
-        if (product === eightBitDoPro2.product) {
-          return "Nintendo";
-        }
-        return "XBox";
       }
       default:
         return "XBox";

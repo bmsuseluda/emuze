@@ -33,14 +33,14 @@ export const emulatorsBios: BiosDownloadDefinition[] = [
     name: "PCSX Redux Openbios",
     system: "sonyplaystation",
     homepage: "https://pcsx-redux.consoledev.net/openbios/",
-    path: "https://distrib.app/storage/assets/e94/349/db2/7521797c72642a294d3668f2e2af78b9770c1188e1fc843a8196b2b/pcsx-redux-nightly-30273.20261104.2-x64.zip",
+    path: "https://distrib.app/storage/assets/db5/78f/52d/8f1b06c13d064dc5f19507d89567ba3a1e6af63430ba1305a18919f/pcsx-redux-nightly-33554.20261204.1-x64.zip",
     subPath: "openbios.bin",
   },
   {
     name: "OpenPS2BIOS",
     system: "sonyplaystation2",
     homepage: "https://github.com/TamaribaEmu/OpenPS2BIOS",
-    path: "https://github.com/TamaribaEmu/OpenPS2BIOS/releases/download/v0.5/OpenPS2BIOS-0.5.bin",
+    path: "https://github.com/TamaribaEmu/OpenPS2BIOS/releases/download/v0.7/OpenPS2BIOS-0.7.bin",
   },
   {
     name: "saturn-open-bios",

@@ -7,6 +7,7 @@ import { Link } from "../components/Link/index.js";
 import {
   useInputBack,
   useInputConfirmation,
+  useInputSettings,
 } from "../hooks/useDirectionalInput/index.js";
 import type { ComponentRef } from "react";
 import { useCallback } from "react";
@@ -19,6 +20,7 @@ import type { IconType } from "react-icons";
 import { useLocation, useNavigate } from "react-router";
 import { Route } from "./+types/categories.$category.settings.about.js";
 import { styled } from "../../styled-system/jsx/factory.js";
+import { useCloseSettings } from "../hooks/useCloseSettings/index.js";
 
 export const loader = () => {
   return { version: getVersion(), actualYear: new Date().getFullYear() };
@@ -141,6 +143,7 @@ export default function About({
       onSelectEntry: selectEntry,
       isInFocus,
       onLeftOverTheEdge,
+      loop: true,
     });
 
   const onConfirmation = useCallback(() => {
@@ -155,6 +158,8 @@ export default function About({
     }
   }, [isInFocus, resetSelected, goBack]);
 
+  const { handleClose } = useCloseSettings(focus);
+  useInputSettings(handleClose);
   useInputConfirmation(onConfirmation);
   useInputBack(onBack);
 

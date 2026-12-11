@@ -7,7 +7,7 @@ export interface GamepadData {
   eventType: "buttonDown" | "buttonUp";
 }
 
-export type GamepadType = "Nintendo" | "XBox" | "PlayStation";
+export type GamepadType = "Nintendo" | "XBox" | "PlayStation" | "Steam";
 
 // TODO: use SDL3 names
 export type ButtonId =

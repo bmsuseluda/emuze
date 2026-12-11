@@ -4,9 +4,21 @@ import { keyboardMapping } from "../../../../types/gamepad.js";
 import type { ParamToReplace, SectionReplacement } from "../../configFile.js";
 import { replaceSection } from "../../configFile.js";
 import type { MelonDsButtonId } from "./types.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  hotkeysDefinition,
+} from "../../../../types/hotkeys.js";
 
 export const scancodes = {
+  ESCAPE: 16777263,
+  F1: 16777264,
   F2: 16777265,
+  F3: 16777266,
+  F4: 16777267,
+  F5: 16777268,
+  F6: 16777269,
+  F11: 16777274,
   T: 84,
   G: 71,
   F: 70,
@@ -63,8 +75,21 @@ const getKeyboardButtonMappings = (): ParamToReplace[] =>
     };
   });
 
+export const hotkeys: ApplicationHotkeys = {
+  Fullscreen: "HK_FullscreenToggle",
+  "Swap Screen": "HK_SwapScreens",
+  "Fast Forward": "HK_FastForwardToggle",
+};
+
+const getHotkeyParams = () =>
+  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) => [
+    {
+      keyValue: `${value} = ${scancodes[hotkeysDefinition[key as Hotkey].keyboard]}`,
+    },
+  ]);
+
 export const replaceKeyboardConfig: SectionReplacement = (sections) =>
   replaceSection(sections, "[Instance0.Keyboard]", [
     ...getKeyboardButtonMappings(),
-    { keyValue: `HK_FullscreenToggle = ${scancodes.F2}` },
+    ...getHotkeyParams(),
   ]);

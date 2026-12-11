@@ -60,7 +60,7 @@ export const replaceParams = (
 
 const newLineRegEx = /\r?\n/;
 
-const splitByNewLine = (text: string) => text.split(newLineRegEx);
+export const splitByNewLine = (text: string) => text.split(newLineRegEx);
 export const normalizeNewLines = (text: string) =>
   text.replaceAll(new RegExp(newLineRegEx, "g"), EOL);
 

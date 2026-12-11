@@ -25,6 +25,7 @@ import type { ImportButtonId } from "../containers/ImportButton/importButtonId.j
 import {
   useInputBack,
   useInputConfirmation,
+  useInputSettings,
 } from "../hooks/useDirectionalInput/index.js";
 import { FileDialogInputField } from "../containers/FileDialogTextInput/index.js";
 import { useEnableFocusAfterAction } from "../hooks/useEnableFocusAfterAction/index.js";
@@ -34,6 +35,7 @@ import { CreateSystemFoldersButton } from "../containers/CreateSystemFoldersButt
 import type { CreateSystemFoldersButtonId } from "../containers/CreateSystemFoldersButton/createSystemFoldersButtonId.js";
 import { createSystemFolders } from "../server/createSystemFolders.server.js";
 import { Route } from "./+types/categories.$category.settings.general.js";
+import { useCloseSettings } from "../hooks/useCloseSettings/index.js";
 
 export const loader = () => {
   const general: General = readGeneral() || {};
@@ -306,6 +308,7 @@ export default function General({
     onSelectEntry: selectEntry,
     isInFocus,
     onLeftOverTheEdge,
+    loop: true,
   });
 
   const onBack = useCallback(() => {
@@ -320,6 +323,8 @@ export default function General({
     }
   }, [isInFocus, selectedEntry]);
 
+  const { handleClose } = useCloseSettings(focus);
+  useInputSettings(handleClose);
   useInputConfirmation(onToggle);
   useInputBack(onBack);
 

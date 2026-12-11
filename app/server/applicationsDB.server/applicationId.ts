@@ -13,7 +13,7 @@ export type ApplicationId =
   | "melonds"
   /** sdl3 */
   | "dolphin"
-  /** sdl2 */
+  /** sdl3 */
   | "ryujinx"
   /** sdl2 */
   | "cemu"
@@ -26,6 +26,8 @@ export type ApplicationId =
   /** sdl3 */
   | "flycast"
   | "dosboxpure"
+  /** sdl3 */
+  | "riverhorse"
   /** sdl3 */
   | "rosaliesMupenGui"
   | "scummvm"

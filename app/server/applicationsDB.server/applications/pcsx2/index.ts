@@ -1,9 +1,9 @@
 import type { Application, DetectedRequiredFile } from "../../types.js";
 import fs from "node:fs";
 import { EOL, homedir } from "os";
-import { isWindows } from "../../../operationsystem.server.js";
+import { handleOperatingSystem } from "../../../operationsystem.server.js";
 import nodepath from "node:path";
-import type { SectionReplacement } from "../../configFile.js";
+import type { ParamToReplace, SectionReplacement } from "../../configFile.js";
 import {
   chainSectionReplacements,
   replaceGamepadConfigSection,
@@ -20,11 +20,21 @@ import { emulatorsConfigDirectory } from "../../../homeDirectory.server.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import multitapGames from "../../../../../fetchMetaData/multitapGames/sonyplaystation2.json" with { type: "json" };
 import { normalizeString } from "../../../igdb.server.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  hotkeysDefinition,
+} from "../../../../types/hotkeys.js";
 
 const applicationId: ApplicationId = "pcsx2";
-const bundledPath = isWindows()
-  ? nodepath.join(applicationId, "pcsx2-qt.exe")
-  : nodepath.join(applicationId, `${applicationId}.AppImage`);
+
+const bundledPath = handleOperatingSystem({
+  windows: nodepath.join(applicationId, "pcsx2-qt.exe"),
+  mac: nodepath.join(applicationId, "PCSX2-v2.8.2.app"),
+  linux: nodepath.join(applicationId, `${applicationId}.AppImage`),
+});
+
 const configFileName = "PCSX2.ini";
 const configFilePathRelative = nodepath.join("inis", configFileName);
 
@@ -41,25 +51,24 @@ export const replaceGamepadConfig = (
   );
 };
 
-export const replaceHotkeyConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, "[Hotkeys]", [
+const hotkeys: ApplicationHotkeys = {
+  "Fast Forward": "ToggleTurbo",
+  "Load State": "LoadStateFromSlot",
+  "Save State": "SaveStateToSlot",
+  Fullscreen: "ToggleFullscreen",
+  "Emulator Menu": "OpenPauseMenu",
+};
+
+const getHotkeyParams = () =>
+  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) => [
     {
-      keyValue: "OpenPauseMenu = Keyboard/F2",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "ToggleFullscreen = Keyboard/F11",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "SaveStateToSlot = Keyboard/F1",
-      disableParamWithSameValue: true,
-    },
-    {
-      keyValue: "LoadStateFromSlot = Keyboard/F3",
+      keyValue: `${value} = Keyboard/${hotkeysDefinition[key as Hotkey].keyboard}`,
       disableParamWithSameValue: true,
     },
   ]);
+
+export const replaceHotkeyConfig: SectionReplacement = (sections) =>
+  replaceSection(sections, "[Hotkeys]", getHotkeyParams());
 
 export const replaceAutoUpdaterConfig: SectionReplacement = (sections) =>
   replaceSection(sections, "[AutoUpdater]", [
@@ -78,6 +87,9 @@ export const replaceInputSourcesConfig: SectionReplacement = (sections) =>
     { keyValue: "SDL = true" },
     { keyValue: "SDLControllerEnhancedMode = true" },
   ]);
+
+export const replaceFramerateConfig: SectionReplacement = (sections) =>
+  replaceSection(sections, "[Framerate]", [{ keyValue: "TurboScalar = 3" }]);
 
 export const replaceUiConfig: SectionReplacement = (sections) =>
   replaceSection(sections, "[UI]", [
@@ -197,10 +209,22 @@ const getConfigFilePath = () =>
     configFilePathRelative,
   );
 
+export const replaceEmuCoreGsConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const resolution = emulatorSettings?.resolution || defaultResolution;
+    const shader = emulatorSettings?.shader || defaultShader;
+    return replaceSection(sections, "[EmuCore/GS]", [
+      { keyValue: `upscale_multiplier = ${resolution}` },
+      { keyValue: `TVShader = ${shader}` },
+    ]);
+  };
+
 export const replaceConfigSections = (
   ps2RomsPath: string,
   gameName: string,
   biosFiles: DetectedRequiredFile[],
+  emulatorSettings?: AdvancedSettings,
 ) => {
   const filePath = getConfigFilePath();
   const fileContent = readConfigFile(filePath);
@@ -213,7 +237,9 @@ export const replaceConfigSections = (
     sections,
     replaceUiConfig,
     replaceFoldersConfig(biosFiles),
+    replaceEmuCoreGsConfig(emulatorSettings),
     replaceFilenamesConfig(biosFiles),
+    replaceFramerateConfig,
     replaceInputSourcesConfig,
     replacePadConfig(isMultitapGame),
     replaceHotkeyConfig,
@@ -225,14 +251,18 @@ export const replaceConfigSections = (
   writeConfig(filePath, fileContentNew);
 };
 
-const getConfigFileBasePath = () => {
-  if (isWindows()) {
+const getConfigFileBasePath = handleOperatingSystem({
+  windows: () => {
     return nodepath.join(homedir(), "Documents", "PCSX2");
-  } else {
+  },
+  linux: () => {
     const { config } = envPaths("PCSX2", { suffix: "" });
     return nodepath.join(config);
-  }
-};
+  },
+});
+
+const defaultResolution = "1";
+const defaultShader = "0";
 
 export const pcsx2: Application = {
   id: applicationId,
@@ -278,8 +308,8 @@ export const pcsx2: Application = {
           hash: "ee7ae4cc152588b7da1dab17494a321ceafafaf799769baea4e8a28afa5044b1",
         },
         {
-          filename: "OpenPS2BIOS-0.5.bin",
-          hash: "e6d3b308ba10a8603bad929f59e50f8c023acc2c297aaa82ec0bd155e99b98fc",
+          filename: "OpenPS2BIOS-0.7.bin",
+          hash: "062e563879f6bf12504cef125a4edeea2d5528f0e3c2cf49928942124eb6f150",
         },
       ],
     },
@@ -292,18 +322,47 @@ export const pcsx2: Application = {
     categoryData,
     entryData,
     biosFiles,
+    emulatorSettings,
   }) => {
     const ps2RomsPath = nodepath.join(categoriesPath, categoryData.name);
-    replaceConfigSections(ps2RomsPath, entryData.name, biosFiles!);
+    replaceConfigSections(
+      ps2RomsPath,
+      entryData.name,
+      biosFiles!,
+      emulatorSettings,
+    );
 
     const optionParams = [];
     if (fullscreen) {
       optionParams.push("-fullscreen");
-      optionParams.push("-bigpicture");
+      optionParams.push("-nogui");
       optionParams.push("-batch");
     }
     return optionParams;
   },
   bundledBiosOpenSource: true,
   bundledPath,
+  settings: {
+    resolution: {
+      label: "Internal Resolution",
+      options: [
+        { name: "Native", value: defaultResolution },
+        { name: "HD", value: "2" },
+        { name: "FHD", value: "3" },
+        { name: "QHD", value: "4" },
+        { name: "QHD+", value: "5" },
+        { name: "4K UHD", value: "6" },
+      ],
+    },
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "Scanline Filter", value: "1" },
+        { name: "Wave Filter", value: "4" },
+        { name: "CRT Lottes", value: "5" },
+      ],
+    },
+  },
+  hotkeys,
 };
