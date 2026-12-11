@@ -14,6 +14,8 @@ export const hotkeyOrder = [
 
 export type Hotkey = (typeof hotkeyOrder)[number];
 
+export const hotkeyActivateButton: Sdl.Gamepad.Button = "back";
+
 export type ApplicationHotkeys = Partial<Record<Hotkey, string>>;
 
 export type HotkeyOverwrites = Partial<
@@ -56,6 +58,7 @@ export const hotkeysDefinition = {
   "Close Game": {
     keyboard: "ESCAPE",
     XBox: "View + A",
+    Steam: "View + A",
     PlayStation: "Share + Cross",
     Nintendo: "Select (-) + B",
     gamepadSdl: "south",
@@ -63,6 +66,7 @@ export const hotkeysDefinition = {
   "Emulator Menu": {
     keyboard: "F2",
     XBox: "View + Y",
+    Steam: "View + Y",
     PlayStation: "Share + Triangle",
     Nintendo: "Select (-) + X",
     gamepadSdl: "north",
@@ -70,6 +74,7 @@ export const hotkeysDefinition = {
   "Save State": {
     keyboard: "F1",
     XBox: "View + LB",
+    Steam: "View + L1",
     PlayStation: "Share + L1",
     Nintendo: "Select (-) + L",
     gamepadSdl: "leftShoulder",
@@ -77,6 +82,7 @@ export const hotkeysDefinition = {
   "Load State": {
     keyboard: "F3",
     XBox: "View + RB",
+    Steam: "View + R1",
     PlayStation: "Share + R1",
     Nintendo: "Select (-) + R",
     gamepadSdl: "rightShoulder",
@@ -84,6 +90,7 @@ export const hotkeysDefinition = {
   Rewind: {
     keyboard: "F4",
     XBox: "View + X",
+    Steam: "View + X",
     PlayStation: "Share + Square",
     Nintendo: "Select (-) + Y",
     gamepadSdl: "west",
@@ -91,6 +98,7 @@ export const hotkeysDefinition = {
   "Fast Forward": {
     keyboard: "F5",
     XBox: "View + B",
+    Steam: "View + B",
     PlayStation: "Share + Circle",
     Nintendo: "Select (-) + A",
     gamepadSdl: "east",
@@ -98,6 +106,7 @@ export const hotkeysDefinition = {
   Fullscreen: {
     keyboard: "F11",
     XBox: "View + Menu",
+    Steam: "View + Menu",
     PlayStation: "Share + Options",
     Nintendo: "Select (-) + Start (+)",
     gamepadSdl: "start",
@@ -105,6 +114,7 @@ export const hotkeysDefinition = {
   "Swap Screen": {
     keyboard: "F6",
     XBox: "View + RS",
+    Steam: "View + R3",
     PlayStation: "Share + R3",
     Nintendo: "Select (-) + Right Stick",
     gamepadSdl: "rightStick",

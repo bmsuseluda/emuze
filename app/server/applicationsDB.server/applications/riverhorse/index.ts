@@ -639,11 +639,11 @@ export const riverhorse: Application = {
       label: "Internal Resolution",
       options: [
         { name: "Native", value: defaultResolution },
-        { name: "HD", value: "2" },
-        { name: "FHD", value: "3" },
-        { name: "QHD", value: "4" },
-        { name: "QHD+", value: "5" },
-        { name: "4K UHD", value: "6" },
+        { name: "HD", value: "3" },
+        { name: "FHD", value: "5" },
+        { name: "QHD", value: "6" },
+        { name: "QHD+", value: "7" },
+        { name: "4K UHD", value: "9" },
       ],
     },
     perspectiveCorrection: {

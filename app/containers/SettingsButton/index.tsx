@@ -6,7 +6,7 @@ import {
 } from "./settingsButtonId.js";
 import { useGamepadConnected } from "../../hooks/useGamepadConnected/index.js";
 import { useOpenSettings } from "./useOpenSettings.js";
-import { VscSettingsGear } from "react-icons/vsc";
+import { IoSettingsSharp } from "react-icons/io5";
 import { SettingsLink } from "../SettingsLink/index.js";
 
 interface Props {
@@ -31,7 +31,7 @@ export const SettingsButton = ({ isInFocus }: Props) => {
               gamepadType={gamepadType}
             />
           ) : (
-            <VscSettingsGear />
+            <IoSettingsSharp />
           )
         }
       >

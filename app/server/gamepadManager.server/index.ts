@@ -134,6 +134,9 @@ class GamepadManager {
         case "gamecube": {
           return "Nintendo";
         }
+        case "steam": {
+          return "Steam";
+        }
       }
     }
 

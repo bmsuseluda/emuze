@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="Layer_1"
+   data-name="Layer 1"
+   viewBox="0 0 512 512"
+   version="1.1"
+   sodipodi:docname="playstationOptions.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2.052381"
+     inkscape:cx="209.75638"
+     inkscape:cy="210"
+     inkscape:window-width="1920"
+     inkscape:window-height="1115"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="Layer_1" />
+  <defs
+     id="defs1">
+    <style
+       id="style1">.cls-1{fill:currentColor;stroke:currentColor;stroke-miterlimit:10;stroke-width:20px;}</style>
+  </defs>
+  <g
+     id="g3"
+     transform="matrix(3.353069,0,0,3.353069,-672.10164,-52.782702)">
+    <line
+       class="cls-1"
+       x1="215.55"
+       y1="92.379997"
+       x2="340.5"
+       y2="92.379997"
+       id="line1" />
+    <line
+       class="cls-1"
+       x1="215.55"
+       y1="58.779999"
+       x2="340.5"
+       y2="58.779999"
+       id="line2" />
+    <line
+       class="cls-1"
+       x1="215.55"
+       y1="125.99"
+       x2="340.5"
+       y2="125.99"
+       id="line3" />
+  </g>
+</svg>

@@ -7,6 +7,9 @@ import { BiSolidHot } from "react-icons/bi";
 import { useGamepadConnected } from "../../hooks/useGamepadConnected/index.js";
 import { Hotkey, HotkeyDefintion, InputDevice } from "../../types/hotkeys.js";
 import { styled } from "../../../styled-system/jsx/factory.js";
+import { GamepadButtonIcon } from "../../components/GamepadButtonIcon/index.js";
+import { sdlGamepadEmuzeButtonIdMapping } from "../../types/gamepad.js";
+import { Typography } from "../../components/Typography/index.js";
 
 export const IconButton = styled("button", {
   base: {
@@ -24,6 +27,31 @@ export const IconButton = styled("button", {
       aspectRatio: "1",
       verticalAlign: "middle",
       flexShrink: "0",
+    },
+  },
+});
+
+const GamepadButtonIconRow = styled("div", {
+  base: {
+    display: "flex",
+    alignItems: "center",
+    gap: "1",
+
+    "& > svg": {
+      width: "2",
+      height: "auto",
+      aspectRatio: "1",
+      verticalAlign: "middle",
+      flexShrink: "0",
+    },
+  },
+});
+
+const LabelNotClickable = styled(Label, {
+  base: {
+    minWidth: "30rem",
+    "&:hover": {
+      cursor: "default",
     },
   },
 });
@@ -52,13 +80,27 @@ export const HotkeysRow = ({ hotkeys, ref, onClick }: Props) => {
           <ScrollableDialog
             list={hotkeys.map((hotkey) => {
               const hotkeyButtons = hotkey[inputDevice];
-              const { id } = hotkey;
+              const { id, gamepadSdl } = hotkey;
               return (
                 <FormRow key={id}>
-                  <Label style={{ minWidth: "30rem" }}>
+                  <LabelNotClickable>
                     <div>{id}</div>
-                    <div>{hotkeyButtons}</div>
-                  </Label>
+                    {gamepadType ? (
+                      <GamepadButtonIconRow>
+                        <GamepadButtonIcon
+                          buttonId="back"
+                          gamepadType={gamepadType}
+                        />
+                        <Typography>+</Typography>
+                        <GamepadButtonIcon
+                          buttonId={sdlGamepadEmuzeButtonIdMapping[gamepadSdl]}
+                          gamepadType={gamepadType}
+                        />
+                      </GamepadButtonIconRow>
+                    ) : (
+                      <div>{hotkeyButtons}</div>
+                    )}
+                  </LabelNotClickable>
                 </FormRow>
               );
             })}
@@ -74,11 +116,9 @@ export const HotkeysRow = ({ hotkeys, ref, onClick }: Props) => {
         )}
       <Label>
         {label}
-        <div>
-          <IconButton ref={ref} onClick={handleClick}>
-            <BiSolidHot />
-          </IconButton>
-        </div>
+        <IconButton ref={ref} onClick={handleClick}>
+          <BiSolidHot />
+        </IconButton>
       </Label>
     </FormRow>
   );
