@@ -1,6 +1,6 @@
-import type { StorybookConfig } from "@storybook/react-vite";
+import { defineMain } from "@storybook/react-vite/node";
 
-const config: StorybookConfig = {
+export default defineMain({
   core: {
     disableTelemetry: true,
     builder: {
@@ -17,6 +17,7 @@ const config: StorybookConfig = {
   stories: ["../app/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-links", "@storybook/addon-docs"],
   staticDirs: ["../public"],
-};
-
-export default config;
+  features: {
+    sidebarOnboardingChecklist: false,
+  },
+});
