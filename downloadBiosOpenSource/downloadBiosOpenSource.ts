@@ -1,4 +1,4 @@
-import { join, basename } from "node:path";
+import { join, basename, extname } from "node:path";
 import {
   downloadAndExtract,
   downloadFile,
@@ -84,8 +84,19 @@ const getTempFolderPath = (name: string) => join(biosFolderPath, "temp", name);
 const copyFileAndRemoveTempFolder = (
   tempFolderPath: string,
   fileToCheck: string,
+  url: string,
 ) => {
-  copy(join(tempFolderPath, basename(fileToCheck)), fileToCheck);
+  const destination = join(tempFolderPath, basename(fileToCheck));
+  if (existsSync(destination)) {
+    copy(destination, fileToCheck);
+  } else {
+    const destinationSubFolder = join(
+      tempFolderPath,
+      basename(url).split(extname(url))[0],
+      basename(fileToCheck),
+    );
+    copy(destinationSubFolder, fileToCheck);
+  }
   removeFile(tempFolderPath);
 };
 
@@ -98,7 +109,7 @@ const downloadAndExtractBios = (url: string, subPath: string) => {
       url,
       tempFolderPath,
       fileToCheck,
-      () => copyFileAndRemoveTempFolder(tempFolderPath, fileToCheck),
+      () => copyFileAndRemoveTempFolder(tempFolderPath, fileToCheck, url),
       exitOnResponseCodeError,
     );
   }
