@@ -211,9 +211,9 @@ export const nintendogamecube: Category = {
 export const arcade: Category = {
   id: "arcade",
   names: ["Arcade"],
-  igdbPlatformIds: [52],
+  igdbPlatformIds: [52, 79],
   getApplication: () => mame,
-  hasAnalogStick: false,
+  hasAnalogStick: true,
 };
 
 export const nintendowii: Category = {

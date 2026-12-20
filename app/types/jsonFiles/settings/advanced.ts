@@ -5,10 +5,12 @@ export const systemSettingsOrder = [
   "emulator",
   "resolution",
   "shader",
-  "perspectiveCorrection",
-  "ntscTimings",
   "rewind",
   "screenLayout",
+  "perspectiveCorrection",
+  "widescreen",
+  "60fps",
+  "ntscTimings",
 ] as const;
 
 export type SystemSettingsId = (typeof systemSettingsOrder)[number];

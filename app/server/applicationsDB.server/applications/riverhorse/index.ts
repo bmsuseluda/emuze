@@ -516,6 +516,24 @@ export const replacePostProcessingStage1Config =
         : [],
     );
 
+export const replacePatchesConfig =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const widescreen =
+      emulatorSettings?.widescreen || defaultPerspectiveCorrection;
+    const sixtyFps =
+      emulatorSettings?.["60fps"] || defaultPerspectiveCorrection;
+
+    return replaceSection(sections, "[Patches]", [
+      {
+        keyValue: `Widescreen = ${widescreen}`,
+      },
+      {
+        keyValue: `FrameRate60 = ${sixtyFps}`,
+      },
+    ]);
+  };
+
 export const replaceConfigSections = (
   psxRomsPath: string,
   gameName: string,
@@ -543,6 +561,7 @@ export const replaceConfigSections = (
     replaceUiConfig,
     replacePostProcessingConfig(shader),
     replacePostProcessingStage1Config(shader),
+    replacePatchesConfig(emulatorSettings),
   ).join(EOL);
 
   writeConfig(filePath, fileContentNew);
@@ -666,6 +685,22 @@ export const riverhorse: Application = {
       label: "Activate Rewind",
       options: [
         { name: "Off", value: defaultRewind },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    "60fps": {
+      label: "Apply 60 FPS Patches",
+      options: [
+        { name: "Off", value: defaultPerspectiveCorrection },
+        { name: "On", value: "true" },
+      ],
+      isSwitch: true,
+    },
+    widescreen: {
+      label: "Apply Widescreen Patches",
+      options: [
+        { name: "Off", value: defaultPerspectiveCorrection },
         { name: "On", value: "true" },
       ],
       isSwitch: true,

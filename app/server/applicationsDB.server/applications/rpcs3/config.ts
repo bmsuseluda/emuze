@@ -51,6 +51,10 @@ export interface GemMouseConfigFile {
   };
 }
 
+export interface ConfigFile {
+  "Resolution Scale": number;
+}
+
 type ConfigMouse = "Mouse Left" | "Mouse Right" | "Mouse Middle" | number | "";
 export interface ConfigMouseConfigFile {
   "Button 1": ConfigMouse;

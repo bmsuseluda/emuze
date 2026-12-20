@@ -10,6 +10,7 @@ import { rosaliesMupenGui } from "../app/server/applicationsDB.server/applicatio
 import { emulatorsBios } from "../downloadBiosOpenSource/downloadBiosOpenSource.js";
 import { eden } from "../app/server/applicationsDB.server/applications/eden/index.js";
 import { riverhorse } from "../app/server/applicationsDB.server/applications/riverhorse/index.js";
+import { hotkeyOrder } from "../app/types/hotkeys.js";
 
 const homepages: Record<ApplicationId, string> = {
   ares: "https://github.com/ares-emulator/ares",
@@ -129,6 +130,8 @@ export const createKeyboardMapping = () =>
   Object.entries(keyboardMapping)
     .map(([buttonId, keyboardKey]) => `| ${buttonId} | ${keyboardKey} | `)
     .join("\n");
+
+export const createHotkeyList = () => hotkeyOrder.join("\n");
 
 const windowsDownloadFileName = `emuze-Setup-${process.env.npm_package_version}.exe`;
 const linuxDownloadFileName = `emuze-${process.env.npm_package_version}.AppImage`;

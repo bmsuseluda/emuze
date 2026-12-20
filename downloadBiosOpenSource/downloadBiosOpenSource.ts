@@ -49,6 +49,13 @@ export const emulatorsBios: BiosDownloadDefinition[] = [
     path: "https://github.com/viruztt/saturn-open-bios/releases/download/v0.1.0/saturn-open-bios-v0.1.0.zip",
     subPath: "boot.rom",
   },
+  {
+    name: "OpenNCD-BIOS",
+    system: "neogeocd",
+    homepage: "https://github.com/Imaha486/OpenNCD-BIOS",
+    path: "https://github.com/Imaha486/OpenNCD-BIOS/releases/download/v2.7/OpenNCD_BIOS_v2.7.zip",
+    subPath: "neocd.bin",
+  },
 ];
 
 const __dirname = import.meta.dirname;

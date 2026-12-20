@@ -45,6 +45,18 @@ export interface SettingPerspectiveCorrection extends SystemSetting {
   isSwitch: true;
 }
 
+export interface SettingWidescreen extends SystemSetting {
+  label: "Apply Widescreen Patches";
+  options: OptionsAsSwitch;
+  isSwitch: true;
+}
+
+export interface Setting60fps extends SystemSetting {
+  label: "Apply 60 FPS Patches";
+  options: OptionsAsSwitch;
+  isSwitch: true;
+}
+
 export interface SettingNtscTimings extends SystemSetting {
   label: "Force NTSC Timings";
   options: OptionsAsSwitch;
@@ -70,8 +82,10 @@ export type SystemSettings = Partial<{
   shader: SettingShader;
   screenLayout: SettingScreenLayout;
   rewind: SettingRewind;
-  ntscTimings: SettingNtscTimings;
   perspectiveCorrection: SettingPerspectiveCorrection;
+  widescreen: SettingWidescreen;
+  "60fps": Setting60fps;
+  ntscTimings: SettingNtscTimings;
 }>;
 
 export type SettingsID = "general" | "appearance" | "advanced" | "about";

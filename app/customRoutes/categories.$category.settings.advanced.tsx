@@ -265,6 +265,15 @@ export default function Advanced({
             scrollSmooth
             list={
               <FormBox ref={entryListRef} key={emulatorKey}>
+                {hotkeys && (
+                  <li>
+                    <HotkeysRow
+                      hotkeys={hotkeys}
+                      ref={entriesRefCallback(0)}
+                      onClick={onClick}
+                    />
+                  </li>
+                )}
                 {settings?.map(({ id, label, options, isSwitch }, index) => (
                   <li key={id}>
                     {isSwitch ? (
@@ -272,7 +281,7 @@ export default function Advanced({
                         id={id}
                         name={id}
                         defaultChecked={defaults?.[id] === "true"}
-                        ref={entriesRefCallback(index)}
+                        ref={entriesRefCallback(index + 1)}
                         onCheckedChange={onSave}
                         onClick={onClick}
                         aria-label={label}
@@ -284,23 +293,13 @@ export default function Advanced({
                         icon={<SystemSettingsIcon id={id} />}
                         defaultValue={defaults?.[id]}
                         options={options}
-                        ref={entriesRefCallback(index)}
+                        ref={entriesRefCallback(index + 1)}
                         onClick={onClick}
                         onChange={onSave}
                       />
                     )}
                   </li>
                 ))}
-
-                {hotkeys && (
-                  <li>
-                    <HotkeysRow
-                      hotkeys={hotkeys}
-                      ref={entriesRefCallback(settings.length)}
-                      onClick={onClick}
-                    />
-                  </li>
-                )}
               </FormBox>
             }
           />
