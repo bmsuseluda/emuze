@@ -33,9 +33,14 @@ export const aresButtonIds = {
 
 type Scancode = keyof typeof scancodes;
 export const scancodes = {
+  ESCAPE: 0,
   F1: 1,
   F2: 2,
   F3: 3,
+  F4: 4,
+  F5: 5,
+  F6: 6,
+  F11: 11,
   T: 54,
   G: 41,
   F: 40,

@@ -58,9 +58,12 @@ const parseRomanToNumber = (romanAsString: string): string => {
   return romanAsString;
 };
 
+export const versionNumberRegEx = /\sv\d*(\.\d*)*$/d;
+
 export const normalizeString = (a: string) =>
   setCommaSeparatedArticleAsPrefix(removeBrackets(a))
     .toLowerCase()
+    .replace(versionNumberRegEx, "")
     .replace(/\b[xliv]+\b/g, (match) => parseRomanToNumber(match))
     .replace(/[`~!@#$%^&*()_|+\-=?;:/'",. ]/gi, "")
     .trim();

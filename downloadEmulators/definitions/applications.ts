@@ -17,6 +17,7 @@ import { melonds } from "../../app/server/applicationsDB.server/applications/mel
 import { cemu } from "../../app/server/applicationsDB.server/applications/cemu/index.js";
 import { rosaliesMupenGui } from "../../app/server/applicationsDB.server/applications/rmg/index.js";
 import { eden } from "../../app/server/applicationsDB.server/applications/eden/index.js";
+import { riverhorse } from "../../app/server/applicationsDB.server/applications/riverhorse/index.js";
 
 export const applications = {
   duckstation,
@@ -33,6 +34,7 @@ export const applications = {
   ares,
   flycast,
   dosboxpure,
+  riverhorse,
   rosaliesMupenGui,
   scummvm,
   xemu,

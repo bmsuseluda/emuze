@@ -7,7 +7,7 @@ import { log } from "../../../debug.server.js";
 import type { ApplicationId } from "../../applicationId.js";
 import { defaultGuiSettings } from "./defaultGuiSettings.js";
 import { envPaths } from "../../../envPaths.server.js";
-import type { SectionReplacement } from "../../configFile.js";
+import type { ParamToReplace, SectionReplacement } from "../../configFile.js";
 import {
   chainSectionReplacements,
   replaceSection,
@@ -22,8 +22,10 @@ import type {
   GemMouseConfigFile,
   GlobalDefaultInputConfigFile,
   VfsConfigFile,
+  ConfigFile,
 } from "./config.js";
 import {
+  handleOperatingSystem,
   isWindows,
   replaceToPosixPathing,
 } from "../../../operationsystem.server.js";
@@ -37,11 +39,20 @@ import { getVirtualGamepads } from "./getVirtualGamepads.js";
 import { sdlGameControllerConfig } from "../../environmentVariables.js";
 import { isLightgunConnected } from "../../../../types/gamepad.js";
 import { removeFile } from "../../../readWriteData.server.js";
+import {
+  ApplicationHotkeys,
+  Hotkey,
+  hotkeysDefinition,
+} from "../../../../types/hotkeys.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "rpcs3";
-const bundledPath = isWindows()
-  ? nodepath.join(applicationId, "rpcs3.exe")
-  : nodepath.join(applicationId, `${applicationId}.AppImage`);
+
+const bundledPath = handleOperatingSystem({
+  windows: nodepath.join(applicationId, "rpcs3.exe"),
+  mac: nodepath.join(applicationId, "RPCS3.app"),
+  linux: nodepath.join(applicationId, `${applicationId}.AppImage`),
+});
 
 const guiConfigFileName = "CurrentSettings.ini";
 const vfsConfigFileName = "vfs.yml";
@@ -54,6 +65,7 @@ const gemRealConfigFileName = "gem_real.yml";
 const rawMouseConfigFileName = "raw_mouse.yml";
 const configMouseConfigFileName = "config_mouse.yml";
 const gamesFileName = "games.yml";
+const configFileName = "config.yml";
 
 const guiConfigPathRelative = nodepath.join("GuiConfigs", guiConfigFileName);
 const vfsConfigPathRelative = isWindows()
@@ -91,6 +103,9 @@ const globalDefaultInputConfigPathRelative = isWindows()
 const gamesPathRelative = isWindows()
   ? nodepath.join("config", gamesFileName)
   : nodepath.join(gamesFileName);
+const configPathRelative = isWindows()
+  ? nodepath.join("config", configFileName)
+  : nodepath.join(configFileName);
 
 const readYmlConfigFile = (filePath: string) => {
   try {
@@ -115,25 +130,26 @@ const readGuiConfigFile = (filePath: string) => {
     return defaultGuiSettings;
   }
 };
-const getConfigFilePath = (configFilePathRelative: string) =>
+const getFilePathForConfig = (configFilePathRelative: string) =>
   nodepath.join(
     emulatorsConfigDirectory,
     applicationId,
     configFilePathRelative,
   );
 export const getGuiConfigFilePath = () =>
-  getConfigFilePath(guiConfigPathRelative);
-const getVfsConfigFilePath = () => getConfigFilePath(vfsConfigPathRelative);
+  getFilePathForConfig(guiConfigPathRelative);
+const getVfsConfigFilePath = () => getFilePathForConfig(vfsConfigPathRelative);
 const getGemMouseConfigFilePath = () =>
-  getConfigFilePath(gemMouseConfigPathRelative);
+  getFilePathForConfig(gemMouseConfigPathRelative);
 const getConfigMouseConfigFilePath = () =>
-  getConfigFilePath(configMouseConfigPathRelative);
-const getGemConfigFilePath = () => getConfigFilePath(gemConfigPathRelative);
+  getFilePathForConfig(configMouseConfigPathRelative);
+const getGemConfigFilePath = () => getFilePathForConfig(gemConfigPathRelative);
 const getActiveInputConfigFilePath = () =>
-  getConfigFilePath(activeInputConfigPathRelative);
+  getFilePathForConfig(activeInputConfigPathRelative);
 const getGlobalDefaultInputConfigFilePath = () =>
-  getConfigFilePath(globalDefaultInputConfigPathRelative);
-const getGamesFilePath = () => getConfigFilePath(gamesPathRelative);
+  getFilePathForConfig(globalDefaultInputConfigPathRelative);
+const getGamesFilePath = () => getFilePathForConfig(gamesPathRelative);
+const getConfigFilePath = () => getFilePathForConfig(configPathRelative);
 
 const readVfsConfigFile = () =>
   readYmlConfigFile(getVfsConfigFilePath()) as VfsConfigFile;
@@ -159,14 +175,24 @@ const replaceMainWindowConfig: SectionReplacement = (sections) =>
     { keyValue: "infoBoxEnabledWelcome=false" },
   ]);
 
-const replaceShortcutsConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, "[Shortcuts]", [
-    { keyValue: "game_window_savestate=F1", disableParamWithSameValue: true },
-    { keyValue: "gw_home_menu=F2" },
+const hotkeys: ApplicationHotkeys = {
+  "Save State": "game_window_savestate",
+  Fullscreen: "game_window_toggle_fullscreen",
+  "Emulator Menu": "gw_home_menu",
+  "Fast Forward": "game_window_frame_limit",
+};
+
+const getHotkeyParams = () =>
+  Object.entries(hotkeys).flatMap<ParamToReplace>(([key, value]) => [
     {
-      keyValue: "game_window_toggle_fullscreen=F11",
+      keyValue: `${value}=${hotkeysDefinition[key as Hotkey].keyboard}`,
       disableParamWithSameValue: true,
     },
+  ]);
+
+const replaceShortcutsConfig: SectionReplacement = (sections) =>
+  replaceSection(sections, "[Shortcuts]", [
+    ...getHotkeyParams(),
     {
       keyValue: "game_window_toggle_recording=",
     },
@@ -325,6 +351,26 @@ const replaceGlobalDefaultInputConfigFile = (isPs1Classic: boolean) => {
   );
 };
 
+const defaultResolution = "100";
+
+const readConfigFile = () =>
+  readYmlConfigFile(getConfigFilePath()) as ConfigFile;
+
+const replaceConfigFile = (emulatorSettings?: AdvancedSettings) => {
+  const resolution = emulatorSettings?.resolution || defaultResolution;
+
+  const fileContent = readConfigFile();
+  const fileContentNew: ConfigFile = {
+    ...fileContent,
+    "Resolution Scale": Number(resolution),
+  };
+
+  writeConfig(
+    getConfigFilePath(),
+    YAML.stringify(fileContentNew, { aliasDuplicateObjects: false }),
+  );
+};
+
 const getConfigFileBasePath = () => {
   const windowsConfigFolder = nodepath.join(
     bundledEmulatorsPathBase,
@@ -368,6 +414,7 @@ export const rpcs3: Application = {
       rawMouseConfigPathRelative,
       configMouseConfigPathRelative,
       gamesPathRelative,
+      configPathRelative,
       "patches",
       "savestates",
     ],
@@ -379,6 +426,7 @@ export const rpcs3: Application = {
     },
     categoryData,
     absoluteEntryPath,
+    emulatorSettings,
   }) => {
     const ps3RomsPath = nodepath.posix
       .join(replaceToPosixPathing(categoriesPath), categoryData.name)
@@ -395,6 +443,7 @@ export const rpcs3: Application = {
     replaceGemConfigFile();
     replaceActiveInputConfigFile();
     replaceGlobalDefaultInputConfigFile(isPs1Classic);
+    replaceConfigFile(emulatorSettings);
 
     const optionParams = [];
     if (fullscreen && !isLightgunConnected(sdl.joystick.devices)) {
@@ -410,4 +459,17 @@ export const rpcs3: Application = {
   },
   excludeFiles: excludePlaystationFiles,
   bundledPath,
+  hotkeys,
+  settings: {
+    resolution: {
+      label: "Internal Resolution",
+      options: [
+        { name: "Native", value: defaultResolution },
+        { name: "FHD", value: "150" },
+        { name: "QHD", value: "200" },
+        { name: "QHD+", value: "250" },
+        { name: "4K UHD", value: "300" },
+      ],
+    },
+  },
 };

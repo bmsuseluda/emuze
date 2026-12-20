@@ -10,5 +10,4 @@ export type MelonDsButtonId =
   | "Select"
   | "Start"
   | "L"
-  | "R"
-  | "HK_SwapScreens";
+  | "R";

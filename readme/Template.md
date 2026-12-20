@@ -47,6 +47,17 @@ All Systems are pre configured. This means the following:
 #### Gamepad Mapping
 All connected gamepads will be configured for the specific Emulator and should just work without further tinkering.
 
+#### System specific Settings
+You can configure several aspects of a system in the Settings e.g. `Internal Resolution`, `Shader`.
+
+#### Hotkeys while in game
+The following Hotkeys will be mapped to your connected gamepad if supported by the system and emulator:
+```mmd
+return scripts.createHotkeyList()
+```
+
+For more information open the Settings on the desired system.
+
 #### Keyboard Mapping
 If there are no gamepads connected, the keyboard will be configured instead.
 
@@ -62,19 +73,6 @@ return scripts.createKeyboardMapping()
 ```
 </details>
 <br>
-
-#### Hotkeys while in game
-The following Hotkeys are set:
-- Open Emulator Menu (if supported from emulator): `F2`
-- Save State: `F1`
-- Load State: `F3`
-- Fullscreen: `F11`
-
-#### Close a Game
-You can close a game via
-- Xbox: `back + a`
-- PlayStation: `select + x`
-- Nintendo: `select + a`
 
 #### Steam Deck sorted last
 If you have gamepads connected with your Steam Deck the Steam Deck Controls will be configured as the last gamepad. This is done to use the Steam Deck on a TV. If you have other PC Handhelds where this feature would come in handy, please let me know.
@@ -251,6 +249,7 @@ emuze relies on the following external data:
 | [Quicksand Font](https://fonts.google.com/specimen/Quicksand) | is used for all the text |
 | [React Icons](https://react-icons.github.io/react-icons/) | is used for several System Icons |
 | [Xbox Series Button Icons and Controls](https://zacksly.itch.io/xbox-series-button-icons-and-controls) | is used for the Button Icons |
+| [PS5 Button Icons and Controls](https://zacksly.itch.io/ps5-button-icons-and-controls) | is used for the Button Icons |
 
 > [!IMPORTANT]  
 > ❤️ Many thanks to all the creators. Your work is a huge help.

@@ -115,6 +115,10 @@ export const useRefsGrid = <T extends HTMLElement>(
     (index: number) => (ref: T) => {
       addEntryToRefsGrid(ref, index);
       entriesRefs.current[index] = ref;
+
+      return () => {
+        entriesRefs.current.splice(index, 1);
+      };
     },
     [entriesRefs, addEntryToRefsGrid],
   );

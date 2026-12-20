@@ -4,7 +4,7 @@ import { styled } from "../../../../../../styled-system/jsx/factory.js";
 const StyledMain = styled("main", {
   base: {
     flex: 6,
-    paddingTop: "1",
+    paddingTop: "header",
     paddingBottom: "1",
     paddingLeft: "outlinePadding",
     paddingRight: "2",

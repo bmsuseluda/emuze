@@ -193,14 +193,10 @@ export const ListActionBarLayout = ({
     {headline && (
       <HeadlineWrapper paddingLeft={paddingLeft}>
         <Headline>
-          {headline.icon ? (
-            <IconChildrenWrapper iconSize="large">
-              {headline.icon}
-              <Typography ellipsis>{headline.title}</Typography>
-            </IconChildrenWrapper>
-          ) : (
-            headline.title
-          )}
+          <IconChildrenWrapper iconSize="large">
+            {headline.icon}
+            <Typography ellipsis>{headline.title}</Typography>
+          </IconChildrenWrapper>
         </Headline>
       </HeadlineWrapper>
     )}

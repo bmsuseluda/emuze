@@ -1,5 +1,5 @@
 import { Application } from "../../../types.js";
-import { ares, getSharedAresOptionParams } from "../index.js";
+import { ares, getSharedAresOptionParams, shaderLcdSetting } from "../index.js";
 import { getSystemGamepadButtonReset } from "../systemSpecificGamepadReset.js";
 
 export const getGameboyAdvanceGamepadReset = () => {
@@ -50,4 +50,18 @@ export const aresGameBoyAdvance: Application = {
     },
   ],
   bundledBiosOpenSource: true,
+  settings: {
+    ...ares.settings,
+    shader: {
+      ...shaderLcdSetting.shader,
+      options: [
+        ...shaderLcdSetting.shader.options,
+        { name: "GBA Color Filter", value: "handheld/color-mod/gba-color" },
+        {
+          name: "GBA Dot Matrix Filter",
+          value: "handheld/gameboy-advance-dot-matrix",
+        },
+      ],
+    },
+  },
 };

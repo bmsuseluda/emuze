@@ -7,7 +7,7 @@ import { Separator } from "../../../../Separator/index.js";
 const SidebarWrapper = styled("aside", {
   base: {
     bgGradient: "default",
-    paddingTop: "1",
+    paddingTop: "header",
     paddingRight: "0",
     paddingBottom: "1",
     paddingLeft: "0",

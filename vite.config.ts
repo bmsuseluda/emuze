@@ -1,10 +1,7 @@
-import devtoolsJsonDefault from "vite-plugin-devtools-json";
 import { defineConfig } from "vite";
 import { reactRouter } from "@react-router/dev/vite";
 import babel from "@rolldown/plugin-babel";
-
-const devtoolsJson =
-  devtoolsJsonDefault as unknown as typeof devtoolsJsonDefault.default;
+import devtoolsJson from "vite-plugin-devtools-json";
 
 const ReactCompilerConfig = {};
 

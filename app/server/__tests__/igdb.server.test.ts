@@ -11,7 +11,11 @@ import {
   turtles2,
 } from "../__testData__/category.js";
 import type { Game } from "../igdb.server.js";
-import { parseData, removeSubTitle } from "../igdb.server.js";
+import {
+  versionNumberRegEx,
+  parseData,
+  removeSubTitle,
+} from "../igdb.server.js";
 import { getExpiresOn } from "../getExpiresOn.server.js";
 import type { Entry } from "../../types/jsonFiles/category.js";
 
@@ -30,6 +34,17 @@ vi.mock("../getExpiresOn.server.ts", () => {
 });
 
 describe("igdb.server", () => {
+  describe("filterVersionNumber", () => {
+    it("Should filter a version number", () => {
+      expect("Fighting Vipers 2 v1.001".replace(versionNumberRegEx, "")).toBe(
+        "Fighting Vipers 2",
+      );
+      expect("Fighting v1.001 Vipers 2".replace(versionNumberRegEx, "")).toBe(
+        "Fighting v1.001 Vipers 2",
+      );
+    });
+  });
+
   describe("removeSubTitle", () => {
     it("Should split the string by ' -'", () => {
       expect(removeSubTitle(turtles2.name)).toBe(

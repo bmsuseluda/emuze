@@ -84,6 +84,10 @@ export const useGamepadsOnSidebar = (
   const categoryLinksRefCallback = useCallback(
     (index: number) => (ref: ComponentRef<"a">) => {
       categoryLinksRefs.current[index] = ref;
+
+      return () => {
+        categoryLinksRefs.current.splice(index, 1);
+      };
     },
     [],
   );

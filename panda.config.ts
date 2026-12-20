@@ -155,6 +155,7 @@ const config: Config = {
         outlinePadding: { value: "1rem" },
         // If you change this value, change it in customRoutes/categories.$category.tsx as well
         scrollPadding: { value: "50% 0" },
+        header: { value: "1.25rem" },
       },
       sizes: {
         scrollMask: { value: "1.5rem" },
@@ -175,6 +176,8 @@ const config: Config = {
         2: { value: "2rem" },
         3: { value: "3rem" },
         4: { value: "5rem" },
+        5: { value: "7rem" },
+        6: { value: "10rem" },
       },
       sizes: {
         1: { value: "1rem" },

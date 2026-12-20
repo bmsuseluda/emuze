@@ -25,6 +25,7 @@ export const licenseUrls: Record<ApplicationId, string> = {
     "https://raw.githubusercontent.com/PCSX2/pcsx2/refs/heads/master/COPYING.GPLv3",
   ppsspp:
     "https://raw.githubusercontent.com/hrydgard/ppsspp/refs/heads/master/LICENSE.TXT",
+  riverhorse: "https://github.com/thenotoriousfox/riverhorse/blob/main/LICENSE",
   rpcs3:
     "https://raw.githubusercontent.com/RPCS3/rpcs3/refs/heads/master/LICENSE",
   ryujinx:

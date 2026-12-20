@@ -44,6 +44,14 @@ const descriptionPatches: Record<string, string> = {
   ironclad: "Chotetsu Brikin'ger",
   twocrude: "Two Crude Dudes",
   twocrudea: "Two Crude Dudes",
+  cotton: "Cotton: Fantastic Night Dreams",
+  cottond: "Cotton: Fantastic Night Dreams",
+  cottonj: "Cotton: Fantastic Night Dreams",
+  cottonja: "Cotton: Fantastic Night Dreams",
+  cottonjad: "Cotton: Fantastic Night Dreams",
+  cottonjd: "Cotton: Fantastic Night Dreams",
+  cottonu: "Cotton: Fantastic Night Dreams",
+  cottonud: "Cotton: Fantastic Night Dreams",
 };
 
 const addToObject = (

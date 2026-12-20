@@ -1,6 +1,7 @@
 export interface ConfigFile {
   "?xml": { "@_version": "1.0"; "@_encoding": "UTF-8" };
   content: {
+    mlc_path: string;
     check_update: boolean;
     GamePaths?: {
       Entry: string;

@@ -5,21 +5,15 @@ import type { Entry } from "../../types/jsonFiles/category.js";
 const entriesCountForChunk = 40;
 
 export const useAddEntriesToRenderOnScrollEnd = (entries: Entry[]) => {
-  const [entriesToRender, setEntriesToRender] = useState(entries.slice(0, 60));
+  const [entriesToRenderLength, setEntriesToRenderLength] = useState(60);
   const inViewRef = useRef<ComponentRef<"div">>(null);
 
   const addEntriesToRender = useCallback(() => {
-    setEntriesToRender((entriesToRender) => {
-      if (entriesToRender.length < entries.length) {
-        return [
-          ...entriesToRender,
-          ...entries.slice(
-            entriesToRender.length,
-            entriesToRender.length + entriesCountForChunk,
-          ),
-        ];
+    setEntriesToRenderLength((entriesToRenderLength) => {
+      if (entriesToRenderLength < entries.length) {
+        return entriesToRenderLength + entriesCountForChunk;
       }
-      return entriesToRender;
+      return entriesToRenderLength;
     });
   }, [entries]);
 
@@ -41,7 +35,7 @@ export const useAddEntriesToRenderOnScrollEnd = (entries: Entry[]) => {
   }, [addEntriesToRender]);
 
   return {
-    entriesToRender,
+    entriesToRender: entries.slice(0, entriesToRenderLength),
     inViewRef,
   };
 };

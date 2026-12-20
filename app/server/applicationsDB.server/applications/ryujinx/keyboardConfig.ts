@@ -1,5 +1,6 @@
 import type { InputConfig } from "./config.js";
 
+/** TODO: use keyboardMapping */
 export const keyboardConfig: InputConfig = {
   left_joycon_stick: {
     stick_up: "W",
