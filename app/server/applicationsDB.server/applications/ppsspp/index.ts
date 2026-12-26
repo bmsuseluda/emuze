@@ -70,14 +70,6 @@ const readPpssppConfigFile = (filePath: string) => {
   }
 };
 
-const getSectionPrefix = () => {
-  if (isWindows()) {
-    return "";
-  } else {
-    return "﻿";
-  }
-};
-
 export const replaceGeneralConfig =
   (
     pspRomsPath: string,
@@ -86,7 +78,7 @@ export const replaceGeneralConfig =
   (sections) => {
     const rewind = emulatorSettings?.rewind || defaultRewind;
 
-    return replaceSection(sections, `${getSectionPrefix()}[General]`, [
+    return replaceSection(sections, `[General]`, [
       { keyValue: `FirstRun = False` },
       { keyValue: `CurrentDirectory = ${pspRomsPath}` },
       { keyValue: `CheckForNewVersion = False` },
@@ -99,13 +91,13 @@ export const replaceGraphicsConfig =
   (sections) => {
     const resolution = emulatorSettings?.resolution || defaultResolution;
 
-    return replaceSection(sections, `${getSectionPrefix()}[Graphics]`, [
+    return replaceSection(sections, `[Graphics]`, [
       { keyValue: `InternalResolution = ${resolution}` },
     ]);
   };
 
 export const replacePostShaderSettingConfig: SectionReplacement = (sections) =>
-  replaceSection(sections, `${getSectionPrefix()}[PostShaderSetting]`, [
+  replaceSection(sections, `[PostShaderSetting]`, [
     { keyValue: "LCDPersistenceSettingCurrentValue1 = 0.400000" },
   ]);
 
@@ -114,7 +106,7 @@ export const replacPostShaderListConfig =
   (sections) => {
     const shader = emulatorSettings?.shader || defaultShader;
 
-    return replaceSection(sections, `${getSectionPrefix()}[PostShaderList]`, [
+    return replaceSection(sections, `[PostShaderList]`, [
       { keyValue: `PostShader1 = ${shader}` },
     ]);
   };
@@ -140,11 +132,7 @@ export const replacePpssppConfigFile = (
 };
 
 export const replaceControlMappingConfig: SectionReplacement = (sections) =>
-  replaceSection(
-    sections,
-    `${getSectionPrefix()}[ControlMapping]`,
-    getVirtualGamepad(),
-  );
+  replaceSection(sections, `[ControlMapping]`, getVirtualGamepad());
 
 const readControlsConfigFile = (filePath: string) => {
   try {

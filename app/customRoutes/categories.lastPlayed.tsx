@@ -47,6 +47,19 @@ export const action: ActionFunction = async ({ request }) => {
 
     const general = readGeneral();
 
+    if (_actionId === actionIds.openSettings) {
+      const game = form.get("game");
+      if (typeof game === "string") {
+        const entryData = lastPlayed.find((value) => value.id === game);
+
+        if (entryData) {
+          return redirect(`${entryData.systemId}/settings`);
+        }
+      }
+
+      return redirect("settings");
+    }
+
     if (!general?.categoriesPath || !fs.existsSync(general.categoriesPath)) {
       return redirect("settings");
     }
@@ -70,19 +83,6 @@ export const action: ActionFunction = async ({ request }) => {
 
     if (_actionId === actionIds.import) {
       await importCategories();
-    }
-
-    if (_actionId === actionIds.openSettings) {
-      const game = form.get("game");
-      if (typeof game === "string") {
-        const entryData = lastPlayed.find((value) => value.id === game);
-
-        if (entryData) {
-          return redirect(`${entryData.systemId}/settings`);
-        }
-      }
-
-      return redirect("settings");
     }
   } catch (e) {
     log("error", "lastPlayed action", e);

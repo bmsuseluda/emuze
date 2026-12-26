@@ -7,16 +7,15 @@ export const emulatorVersions = {
   cemu: "2.6",
   dolphin: "2609b",
   dosboxpure: "1.0-preview8",
-  duckstation: "0.1-7371",
   eden: "0.2.1",
   flycast: "2.7",
   mame: "0.289",
   mednafen: "1.32.1",
   melonds: "1.1",
   pcsx2: "2.8.2",
-  ppsspp: "1.20.4",
-  riverhorse: "1.5.0",
-  rosaliesMupenGui: "0.9.1",
+  ppsspp: "2.0.2",
+  riverhorse: "1.5.1",
+  rosaliesMupenGui: "0.9.2",
   rpcs3: "0.0.43-20541",
   ryujinx: "1.4.0",
   scummvm: "2026.4.0",
@@ -104,20 +103,6 @@ export const emulatorDownloads = {
       hash: "fadcb2e5eb341a4c99c93bc9bd8b6422a5f7c943b3ee84a9bf319ce740030c40",
     },
   },
-  duckstation: {
-    Linux: {
-      url: `https://github.com/pkgforge-dev/DuckStation-GPL-AppImage-Enhanced/releases/download/0.1.7465-7%402026-05-01_1777674496/DuckStation-0.1.7465-7-anylinux-x86_64.AppImage`,
-      hash: "3902115dbff11cdd44133b34c24c2dfbcac35cda092bab9c8e61604158304b2b",
-    },
-    Windows: {
-      url: `https://github.com/Kyuyrii/Duckstation-GPL3/releases/download/v${emulatorVersions.duckstation}/duckstation-windows-x64-release.zip`,
-      hash: "b1036ea9dbf91609cef77daf03bdf2efce19b03ed3d6b4ea7c5c3396f5fc3b96",
-    },
-    Mac: {
-      url: `https://github.com/Trixarian/duckstation-gpl/releases/download/preview/duckstation-mac-release.zip`,
-      hash: "ba43916d31b495922c5089e4127c8f07df8fc05c712b985b823f43ead8ce1006",
-    },
-  },
   eden: {
     Linux: {
       url: `https://stable.eden-emu.dev/v${emulatorVersions.eden}/Eden-Linux-v${emulatorVersions.eden}-amd64-clang-pgo.AppImage`,
@@ -202,39 +187,39 @@ export const emulatorDownloads = {
   ppsspp: {
     Linux: {
       url: `https://github.com/hrydgard/ppsspp/releases/download/v${emulatorVersions.ppsspp}/PPSSPP-v${emulatorVersions.ppsspp}-anylinux-x86_64.AppImage`,
-      hash: "661c098e6b7f7610171a57b7c533ce8bba6f2312b71e76d61e850461973eba21",
+      hash: "39c8fbfa9f36794d92f674213e02c5c5ba3a3accab1cb72c6c7c1eb4f2887298",
     },
     Windows: {
-      url: `https://www.ppsspp.org/files/${emulatorVersions.ppsspp.replaceAll(".", "_")}/ppsspp_win.zip`,
-      hash: "a60f04ebdb0b5f1655422bd7f88349a46999b17ad5115d6ddb290c3934bd5163",
+      url: `https://github.com/hrydgard/ppsspp/releases/download/v${emulatorVersions.ppsspp}/PPSSPP-v${emulatorVersions.ppsspp}-Windows-x64.zip`,
+      hash: "2daea2ef643667d199978168d4a45d15dea50a37d0136a6f5283a68855250b0c",
     },
     Mac: {
-      url: `https://www.ppsspp.org/files/${emulatorVersions.ppsspp.replaceAll(".", "_")}/PPSSPP_macOS.dmg`,
-      hash: "bad86fc544a2c2fc5795d6a5832a8925d6db43e5789fe507f742305aaa357e17",
+      url: `https://github.com/hrydgard/ppsspp/releases/download/v${emulatorVersions.ppsspp}/PPSSPPSDL-macOS-v${emulatorVersions.ppsspp}.zip`,
+      hash: "c331e06f6560e897eab5b1bba860a6845f65df998df4e3e3a1acdbdb9912bba4",
     },
   },
   riverhorse: {
     Linux: {
       url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/Riverhorse-x64.AppImage`,
-      hash: "a33cf37cc02a4cca437baa0064b1e1ec528a9b583ed4fe618588f177caaec668",
+      hash: "2ac9f016ebc33a1312c0fa1478b04baa1869e9b36b3fac54ff448288dc13fe3a",
     },
     Windows: {
       url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/riverhorse-windows-x64-release.zip`,
-      hash: "0fa54d0074035fbf77c5a75b2edbc58e937cfebc840927fa5a14ce690e87d5a9",
+      hash: "a47690e45ad25833f7e757d3c6f6dc61afd5cea1a8d4205d2f228f0e4ff79b28",
     },
     Mac: {
       url: `https://github.com/thenotoriousfox/riverhorse/releases/download/v${emulatorVersions.riverhorse}/riverhorse-mac-release.zip`,
-      hash: "bdad83760339cb3587fad04397ce3488b75a1155dc710859cdf0a0196df3e03e",
+      hash: "391cd7db545b845b43deecbf38367c696f169681659bc674659a8f06d84106ee",
     },
   },
   rosaliesMupenGui: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/RMG-AppImage-Enhanced/releases/download/${emulatorVersions.rosaliesMupenGui}-1%402026-11-04_1793785333/RMG-${emulatorVersions.rosaliesMupenGui}-1-anylinux-x86_64.AppImage`,
-      hash: "46639c5a6d8bf0bde9889ee9edb53bff7423c19a836c2ab38fb21b507ecf6654",
+      url: `https://github.com/pkgforge-dev/RMG-AppImage-Enhanced/releases/download/${emulatorVersions.rosaliesMupenGui}%402026-12-26_1798299512/RMG-${emulatorVersions.rosaliesMupenGui}-anylinux-x86_64.AppImage`,
+      hash: "cb4c2a65741836028e09dac2cee4ecdd7ff72f87289add709502d9cf1ceb5b71",
     },
     Windows: {
       url: `https://github.com/Rosalie241/RMG/releases/download/v${emulatorVersions.rosaliesMupenGui}/RMG-Portable-Windows64-v${emulatorVersions.rosaliesMupenGui}.zip`,
-      hash: "5c81292e5c17ed40381cbe1aea1b6fd61d7ef6be4307857f6135cbd3bacd297d",
+      hash: "d941e87e7c2167713796939bde5bd9f3954a88eb2cb5e5f11fab6de9ee5cdfe1",
     },
     Mac: null,
   },

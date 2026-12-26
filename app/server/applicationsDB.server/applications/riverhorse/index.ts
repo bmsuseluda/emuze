@@ -26,7 +26,6 @@ import {
   Hotkey,
   hotkeysDefinition,
 } from "../../../../types/hotkeys.js";
-import { readAdvanced } from "../../../settings.server.js";
 
 const applicationId: ApplicationId = "riverhorse";
 
@@ -716,11 +715,4 @@ export const riverhorse: Application = {
     },
   },
   hotkeys,
-};
-
-export const isRiverhorseForPsx = () => {
-  const riverhorse =
-    readAdvanced()?.["sonyplaystation"]?.emulator === applicationId;
-
-  return riverhorse;
 };

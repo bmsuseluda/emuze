@@ -9,8 +9,6 @@ export const licenseUrls: Record<ApplicationId, string> = {
     "https://raw.githubusercontent.com/dolphin-emu/dolphin/refs/heads/master/COPYING",
   dosboxpure:
     "https://codeberg.org/schelling/dosbox-pure-unleashed/raw/branch/main/LICENSE",
-  duckstation:
-    "https://raw.githubusercontent.com/Kyuyrii/Duckstation-GPL/refs/heads/main/LICENSE",
   eden: "https://git.eden-emu.dev/eden-emu/eden/raw/branch/master/LICENSE.txt",
   flycast:
     "https://raw.githubusercontent.com/flyinghead/flycast/refs/heads/master/LICENSE",

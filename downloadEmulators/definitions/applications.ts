@@ -4,7 +4,6 @@ import { dosboxpure } from "../../app/server/applicationsDB.server/applications/
 import { mame } from "../../app/server/applicationsDB.server/applications/mame/index.js";
 import { rpcs3 } from "../../app/server/applicationsDB.server/applications/rpcs3/index.js";
 import { ares } from "../../app/server/applicationsDB.server/applications/ares/index.js";
-import { duckstation } from "../../app/server/applicationsDB.server/applications/duckstation/index.js";
 import { pcsx2 } from "../../app/server/applicationsDB.server/applications/pcsx2/index.js";
 import { ryujinx } from "../../app/server/applicationsDB.server/applications/ryujinx/index.js";
 import { dolphin } from "../../app/server/applicationsDB.server/applications/dolphin/index.js";
@@ -20,7 +19,6 @@ import { eden } from "../../app/server/applicationsDB.server/applications/eden/i
 import { riverhorse } from "../../app/server/applicationsDB.server/applications/riverhorse/index.js";
 
 export const applications = {
-  duckstation,
   pcsx2,
   rpcs3,
   ppsspp,

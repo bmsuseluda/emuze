@@ -34,7 +34,7 @@ import { fetchMetaDataFromDB } from "../igdb.server.js";
 import { categories as categoriesDB } from "../categoriesDB.server/index.js";
 import { getExpiresOn } from "../getExpiresOn.server.js";
 import { mameNeoGeo } from "../applicationsDB.server/applications/mame/index.js";
-import { duckstation } from "../applicationsDB.server/applications/duckstation/index.js";
+import { riverhorse } from "../applicationsDB.server/applications/riverhorse/index.js";
 import { dosboxpure } from "../applicationsDB.server/applications/dosbox/index.js";
 import { rpcs3 } from "../applicationsDB.server/applications/rpcs3/index.js";
 import { scummvm } from "../applicationsDB.server/applications/scummvm/index.js";
@@ -116,7 +116,7 @@ describe("importCategory.server", () => {
 
       const result = readEntries({
         categoryName: playstation.name,
-        application: duckstation,
+        application: riverhorse,
         oldEntries,
       });
 
@@ -156,7 +156,7 @@ describe("importCategory.server", () => {
 
       const result = readEntries({
         categoryName: playstation.name,
-        application: duckstation,
+        application: riverhorse,
         oldEntries,
       });
 
@@ -174,7 +174,7 @@ describe("importCategory.server", () => {
 
       const result = readEntries({
         categoryName: playstation.name,
-        application: duckstation,
+        application: riverhorse,
         oldEntries,
       });
 
@@ -213,7 +213,7 @@ describe("importCategory.server", () => {
 
       const result = readEntries({
         categoryName: playstation.name,
-        application: duckstation,
+        application: riverhorse,
         oldEntries,
       });
 

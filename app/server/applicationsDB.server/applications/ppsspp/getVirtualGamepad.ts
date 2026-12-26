@@ -28,6 +28,10 @@ const buttonMappingSdl: Record<PpssppButtonId, number> = {
   leftStickLeft: 4001,
   leftStickRight: 4000,
   leftTrigger: 4008,
+  rightStickUp: 4029,
+  rightStickDown: 4028,
+  rightStickLeft: 4023,
+  rightStickRight: 4022,
   rightTrigger: 0,
 };
 
@@ -49,6 +53,10 @@ const buttonMappingXinput: Record<PpssppButtonId, number> = {
   leftStickLeft: 4001,
   leftStickRight: 4000,
   leftTrigger: 4034,
+  rightStickUp: 4028,
+  rightStickDown: 4029,
+  rightStickLeft: 4023,
+  rightStickRight: 4022,
   rightTrigger: 0,
 };
 
@@ -99,16 +107,16 @@ export const getVirtualGamepad = (): ParamToReplace[] => [
     keyValue: `Right = ${getMappingString("dpadRight")}`,
   },
   {
-    keyValue: `Circle = ${getMappingString("b")}`,
+    keyValue: `Circle = ${getMappingString("b")},${getMappingString("rightStickRight")}`,
   },
   {
-    keyValue: `Cross = ${getMappingString("a")}`,
+    keyValue: `Cross = ${getMappingString("a")},${getMappingString("rightStickDown")}`,
   },
   {
-    keyValue: `Square = ${getMappingString("x")}`,
+    keyValue: `Square = ${getMappingString("x")},${getMappingString("rightStickLeft")}`,
   },
   {
-    keyValue: `Triangle = ${getMappingString("y")}`,
+    keyValue: `Triangle = ${getMappingString("y")},${getMappingString("rightStickUp")}`,
   },
   {
     keyValue: `Start = ${getMappingString("start")}`,
