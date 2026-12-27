@@ -1,6 +1,4 @@
 export type ApplicationId =
-  /** sdl2 */
-  | "duckstation"
   /** sdl3 */
   | "pcsx2"
   /** sdl3 */

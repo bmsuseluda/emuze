@@ -308,8 +308,8 @@ export const pcsx2: Application = {
           hash: "ee7ae4cc152588b7da1dab17494a321ceafafaf799769baea4e8a28afa5044b1",
         },
         {
-          filename: "OpenPS2BIOS-0.7.bin",
-          hash: "062e563879f6bf12504cef125a4edeea2d5528f0e3c2cf49928942124eb6f150",
+          filename: "OpenPS2BIOS-0.8.bin",
+          hash: "6d3237c86daf6572d020c26e61d9e4802283b051efee181ba74889b1d83436e4",
         },
       ],
     },

@@ -43,7 +43,7 @@ const readConfigFile = (filePath: string) => {
   } catch (error) {
     log(
       "debug",
-      "duckstation",
+      "scummvm",
       "config file can not be read. defaultSettings will be used.",
       error,
     );

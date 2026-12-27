@@ -17,7 +17,6 @@ const homepages: Record<ApplicationId, string> = {
   cemu: "https://github.com/cemu-project/Cemu",
   dolphin: "https://github.com/dolphin-emu/dolphin",
   dosboxpure: "https://codeberg.org/schelling/dosbox-pure-unleashed",
-  duckstation: "https://github.com/Kyuyrii/Duckstation-GPL3",
   eden: "https://git.eden-emu.dev/eden-emu/eden",
   flycast: "https://github.com/flyinghead/flycast",
   azahar: "https://github.com/azahar-emu/azahar",

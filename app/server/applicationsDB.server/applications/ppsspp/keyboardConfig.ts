@@ -34,6 +34,10 @@ export const scancodes = {
   D: 32,
   "8": 0,
   "9": 0,
+  UP: 0,
+  DOWN: 0,
+  LEFT: 0,
+  RIGHT: 0,
 } satisfies Partial<Record<Sdl.Keyboard.ScancodeNames, number>>;
 
 export const getKeyboardKey = (scancode: Scancode) =>

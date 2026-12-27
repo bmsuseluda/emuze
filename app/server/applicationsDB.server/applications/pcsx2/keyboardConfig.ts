@@ -76,8 +76,8 @@ export const keyboardConfig = [
   "ButtonDeadzone = 0",
   "PressureModifier = 0.5",
   ...Object.entries(pcsx2ButtonIds).map(
-    ([sdlButtonId, duckstationButtonId]) =>
-      `${duckstationButtonId} = Keyboard/${scancodes[keyboardMapping[sdlButtonId as EmuzeButtonId]]}`,
+    ([sdlButtonId, pcsx2ButtonId]) =>
+      `${pcsx2ButtonId} = Keyboard/${scancodes[keyboardMapping[sdlButtonId as EmuzeButtonId]]}`,
   ),
   "Analog = Keyboard/Q",
   "",

@@ -16,7 +16,7 @@ import {
   playstation,
   scumm,
 } from "../__testData__/category.js";
-import { duckstation } from "../applicationsDB.server/applications/duckstation/index.js";
+import { riverhorse } from "../applicationsDB.server/applications/riverhorse/index.js";
 import { mednafen } from "../applicationsDB.server/applications/mednafen/index.js";
 
 vi.mock("electron");
@@ -118,7 +118,7 @@ describe("readWriteData.server", () => {
       expect(
         readFilenames({
           path: categoryPath,
-          fileExtensions: duckstation.fileExtensions,
+          fileExtensions: riverhorse.fileExtensions,
         }),
       ).toStrictEqual([
         createAbsoluteEntryPath(playstation.name, hugo.path),

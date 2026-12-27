@@ -8,7 +8,6 @@ import { dosboxpure } from "../applicationsDB.server/applications/dosbox/index.j
 import { scummvm } from "../applicationsDB.server/applications/scummvm/index.js";
 import type { Category } from "./types.js";
 import type { SystemId } from "./systemId.js";
-import { duckstation } from "../applicationsDB.server/applications/duckstation/index.js";
 import { pcsx2 } from "../applicationsDB.server/applications/pcsx2/index.js";
 import { ryujinx } from "../applicationsDB.server/applications/ryujinx/index.js";
 import { dolphin } from "../applicationsDB.server/applications/dolphin/index.js";
@@ -48,26 +47,14 @@ import { aresPcEngine } from "../applicationsDB.server/applications/ares/systems
 import { aresSuperGrafx } from "../applicationsDB.server/applications/ares/systems/superGrafx.js";
 import { aresNeoGeoPocket } from "../applicationsDB.server/applications/ares/systems/neoGeoPocket.js";
 import { aresNeoGeoPocketColor } from "../applicationsDB.server/applications/ares/systems/neoGeoPocketColor.js";
-import {
-  isRiverhorseForPsx,
-  riverhorse,
-} from "../applicationsDB.server/applications/riverhorse/index.js";
+import { riverhorse } from "../applicationsDB.server/applications/riverhorse/index.js";
 
 export const sonyplaystation: Category = {
   id: "sonyplaystation",
   names: ["Sony PlayStation", "PlayStation", "psx", "ps1", "psone"],
   igdbPlatformIds: [7],
-  getApplication: () => (isRiverhorseForPsx() ? riverhorse : duckstation),
+  getApplication: () => riverhorse,
   hasAnalogStick: true,
-  settings: {
-    emulator: {
-      label: "Emulator",
-      options: [
-        { name: duckstation.name, value: duckstation.id },
-        { name: riverhorse.name, value: riverhorse.id },
-      ],
-    },
-  },
 };
 
 export const sonyplaystation2: Category = {
