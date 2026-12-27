@@ -618,7 +618,7 @@ export const riverhorse: Application = {
         },
         {
           filename: "openbios.bin",
-          hash: "a4d652361a78705eff12c9d28f73432ed67760f1cf4d1ed822e909fc63411d92",
+          hash: "5124654ae8b35a4d7ed1578b7d4ad4b24b0124f717892d4c637d7a536da8d1f1",
         },
       ],
     },
