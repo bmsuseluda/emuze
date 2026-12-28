@@ -6,6 +6,7 @@ import { configFolderPath, e2ePath, testName } from "./config.js";
 test.describe.configure({ mode: "serial" });
 
 const playstationSystemName = "Playstation";
+const n64SystemName = "Nintendo 64";
 const neogeoPocketColorSystemName = "Neo Geo Pocket Color";
 
 const resetFiles = () => {
@@ -72,6 +73,12 @@ test("Should open settings via mouse", async ({
   await settingsPage.goToSubPageViaClick(settingsPage.appearancePage.name);
 
   await settingsPage.closeSettingsViaClick();
+
+  await libraryPage.press("ArrowRight");
+  await libraryPage.expectGameFocused("Battletoads");
+
+  await settingsPage.openSettingsViaClick(libraryPage.initialSystem);
+  await settingsPage.closeSettingsViaClick();
 });
 
 test("Should open settings via keyboard and activate appearance options", async ({
@@ -108,6 +115,44 @@ test("import all", async ({ page, libraryPage }) => {
   await libraryPage.expectIsSystem("Game Boy", "Super Mario Land");
 
   await libraryPage.goToSystemViaClick(playstationSystemName, "Gex");
+});
+
+test("advanced page", async ({ libraryPage, settingsPage }) => {
+  await libraryPage.goToSystemViaClick(playstationSystemName, "Gex");
+  await settingsPage.openSettingsViaClick(playstationSystemName, true);
+  await expect(settingsPage.page).toHaveScreenshot();
+
+  await libraryPage.press("ArrowRight");
+  await libraryPage.press("Enter");
+  await settingsPage.expectIsSubPage("Hotkeys");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await settingsPage.press("Escape");
+
+  await libraryPage.press("ArrowUp");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await libraryPage.press("ArrowDown");
+
+  await libraryPage.press("ArrowDown");
+  await libraryPage.press("Enter");
+  await settingsPage.expectIsSubPage("Internal Resolution");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await libraryPage.press("ArrowDown");
+  await libraryPage.press("Enter");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await settingsPage.closeSettingsViaKeyboard(true);
+
+  await libraryPage.goToSystemViaClick(n64SystemName, "Mario Kart 64");
+  await settingsPage.openSettingsViaClick(n64SystemName, true);
+  await expect(settingsPage.page).toHaveScreenshot();
+  await libraryPage.press("ArrowRight");
+  await libraryPage.press("ArrowDown");
+  await libraryPage.press("Enter");
+  await settingsPage.expectIsSubPage("Emulator");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await libraryPage.press("ArrowDown");
+  await libraryPage.press("Enter");
+  await expect(settingsPage.page).toHaveScreenshot();
+  await settingsPage.closeSettingsViaKeyboard(true);
 });
 
 test("import all with cleanup", async ({ page, libraryPage }) => {

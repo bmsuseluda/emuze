@@ -58,6 +58,7 @@ test("Should open settings via keyboard", async ({
   settingsPage,
 }) => {
   await settingsPage.openSettingsViaKeyboard(settingsPage.generalPage.name);
+  await expect(settingsPage.page).toHaveScreenshot();
 
   await libraryPage.press("ArrowDown");
 
@@ -65,6 +66,14 @@ test("Should open settings via keyboard", async ({
 
   await libraryPage.press("ArrowRight");
   await expect(settingsPage.appearancePage.fullscreen).toBeFocused();
+
+  await settingsPage.closeSettingsViaKeyboard();
+
+  await libraryPage.press("ArrowRight");
+  await libraryPage.expectGameFocused("Super Mario Land");
+
+  await settingsPage.openSettingsViaKeyboard("Game Boy");
+  await expect(settingsPage.page).toHaveScreenshot();
 
   await settingsPage.closeSettingsViaKeyboard();
 });

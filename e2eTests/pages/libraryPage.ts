@@ -80,7 +80,7 @@ export class LibraryPage {
   async expectGameFocused(gameName: string) {
     await expect(
       this.page.getByRole("radio", { name: gameName }),
-    ).toBeFocused();
+    ).toBeChecked();
   }
 
   async gotToInitialSystem() {
