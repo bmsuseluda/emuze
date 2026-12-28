@@ -15,7 +15,7 @@ const DialogOverlay = styled("div", {
   },
 });
 
-const DialogContent = styled("div", {
+const DialogContent = styled("dialog", {
   base: {
     backgroundColor: "sidebarBackgroundColor",
     color: "color",
@@ -111,6 +111,7 @@ export const Dialog = ({
     return (
       <DialogOverlay onClick={handleClose}>
         <DialogContent
+          open={true}
           onClick={(event) => {
             event.stopPropagation();
           }}

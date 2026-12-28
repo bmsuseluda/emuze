@@ -17,10 +17,12 @@ export class SettingsPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.settingsHeadline = this.page.getByRole("heading", {
+    this.settingsHeadline = this.page.getByRole("dialog").getByRole("heading", {
       name: "settings",
     });
-    this.closeButton = this.page.getByRole("button", { name: "Close Modal" });
+    this.closeButton = this.page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close Modal" });
 
     this.generalPage = new SettingsGeneralPage(page);
     this.appearancePage = new SettingsAppearancePage(page);
@@ -34,24 +36,24 @@ export class SettingsPage {
     await this.page.waitForTimeout(200);
   }
 
-  async openSettingsViaClick(collapse?: boolean) {
+  async openSettingsViaClick(subPageName: string, collapse?: boolean) {
     await expect(this.settingsHeadline).not.toBeVisible();
-    await this.page.getByRole("link", { name: "settings" }).click();
+    await this.page.getByRole("button", { name: "settings" }).click();
     if (!collapse) {
       await expect(this.settingsHeadline).toBeVisible();
     }
 
-    await this.expectIsInitialSubPage(collapse);
+    await this.expectIsInitialSubPage(subPageName, collapse);
   }
 
-  async openSettingsViaKeyboard(collapse?: boolean) {
+  async openSettingsViaKeyboard(subPageName: string, collapse?: boolean) {
     await expect(this.settingsHeadline).not.toBeVisible();
     await this.page.keyboard.press("Escape");
     if (!collapse) {
       await expect(this.settingsHeadline).toBeVisible();
     }
 
-    await this.expectIsInitialSubPage(collapse);
+    await this.expectIsInitialSubPage(subPageName, collapse);
   }
 
   async closeSettingsViaClick(collapse?: boolean) {
@@ -60,6 +62,7 @@ export class SettingsPage {
     }
     await this.closeButton.click();
     await expect(this.settingsHeadline).not.toBeVisible();
+    await expect(this.page.getByRole("dialog")).not.toBeVisible();
   }
 
   async closeSettingsViaKeyboard(collapse?: boolean) {
@@ -68,16 +71,17 @@ export class SettingsPage {
     }
     await this.page.keyboard.press("Escape");
     await expect(this.settingsHeadline).not.toBeVisible();
+    await expect(this.page.getByRole("dialog")).not.toBeVisible();
   }
 
   async goToSubPageViaClick(subPageName: string) {
-    const link = this.page.getByRole("link", {
+    const link = this.page.getByRole("dialog").getByRole("link", {
       name: subPageName,
     });
     await expect(link).toBeVisible();
     await expect(link).not.toBeFocused();
     await expect(
-      this.page.getByRole("heading", { name: subPageName }),
+      this.page.getByRole("dialog").getByRole("heading", { name: subPageName }),
     ).not.toBeVisible();
 
     await link.click();
@@ -90,23 +94,27 @@ export class SettingsPage {
     //   name: subPageName,
     // });
     await expect(
-      this.page.getByRole("heading", { name: subPageName }),
+      this.page.getByRole("dialog").getByRole("heading", { name: subPageName }),
     ).toBeVisible();
     // TODO: replace with is marked red
     // await expect(link).toBeFocused();
   }
 
-  async expectIsInitialSubPage(collapse?: boolean) {
+  async expectIsInitialSubPage(subPageName: string, collapse?: boolean) {
     if (!collapse) {
       await expect(this.settingsHeadline).toBeVisible();
     }
-    await this.expectIsSubPage(this.initialSubPage);
+    await this.expectIsSubPage(subPageName);
   }
 
-  async openSettingsAndActivateAppearanceSettings() {
-    await this.openSettingsViaKeyboard();
+  async openSettingsAndActivateAppearanceSettings(subPageName: string) {
+    await this.openSettingsViaKeyboard(subPageName);
 
     await this.press("ArrowDown");
+
+    if (subPageName !== this.generalPage.name) {
+      await this.press("ArrowDown");
+    }
 
     await this.expectIsSubPage(this.appearancePage.name);
 

@@ -16,7 +16,7 @@ test.beforeEach(async ({ libraryPage }) => {
 });
 
 test("Should show initial config page", async ({ page, settingsPage }) => {
-  await settingsPage.expectIsInitialSubPage();
+  await settingsPage.expectIsInitialSubPage(settingsPage.generalPage.name);
   await expect(settingsPage.generalPage.romsPath).toBeVisible();
   await expect(
     settingsPage.generalPage.romsPathRequiredError,

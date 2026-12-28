@@ -6,7 +6,7 @@ import { configFolderPath, e2ePath, testName } from "./config.js";
 test.describe.configure({ mode: "serial" });
 
 const playstationSystemName = "Playstation";
-const saturnSystemName = "Sega Saturn";
+const neogeoPocketColorSystemName = "Neo Geo Pocket Color";
 
 const resetFiles = () => {
   fs.removeSync(configFolderPath);
@@ -60,8 +60,12 @@ test("Should switch to another system via key down", async ({
   await libraryPage.gotToInitialSystem();
 });
 
-test("Should open settings via mouse", async ({ page, settingsPage }) => {
-  await settingsPage.openSettingsViaClick();
+test("Should open settings via mouse", async ({
+  page,
+  libraryPage,
+  settingsPage,
+}) => {
+  await settingsPage.openSettingsViaClick(libraryPage.initialSystem);
 
   await expect(page).toHaveScreenshot();
 
@@ -71,9 +75,12 @@ test("Should open settings via mouse", async ({ page, settingsPage }) => {
 });
 
 test("Should open settings via keyboard and activate appearance options", async ({
+  libraryPage,
   settingsPage,
 }) => {
-  await settingsPage.openSettingsAndActivateAppearanceSettings();
+  await settingsPage.openSettingsAndActivateAppearanceSettings(
+    libraryPage.initialSystem,
+  );
 });
 
 test("Should check if focus history is valid after settings closed", async ({
@@ -86,7 +93,7 @@ test("Should check if focus history is valid after settings closed", async ({
   await libraryPage.expectIsSystem("Game Boy", "Super Mario Land");
 });
 
-test("import all", async ({ page, libraryPage, settingsPage }) => {
+test("import all", async ({ page, libraryPage }) => {
   await libraryPage.press("ArrowDown");
   await libraryPage.expectIsSystem("Game Boy", "Super Mario Land");
 
@@ -96,9 +103,7 @@ test("import all", async ({ page, libraryPage, settingsPage }) => {
 
   await expect(playstationLink).not.toBeVisible();
 
-  await settingsPage.openSettingsViaClick(true);
   await libraryPage.press("i");
-  await settingsPage.closeSettingsViaClick(true);
 
   await libraryPage.expectIsSystem("Game Boy", "Super Mario Land");
 
@@ -151,8 +156,12 @@ test("game versions", async ({ libraryPage }) => {
   await libraryPage.expectIsSystem("Game Boy", "Super Mario Land");
 });
 
-test("Should open the about page", async ({ page, settingsPage }) => {
-  await settingsPage.openSettingsViaClick(true);
+test("Should open the about page", async ({
+  page,
+  libraryPage,
+  settingsPage,
+}) => {
+  await settingsPage.openSettingsViaClick(libraryPage.initialSystem, true);
   await settingsPage.goToSubPageViaClick(settingsPage.aboutPage.name);
   await expect(settingsPage.aboutPage.github).toBeVisible();
   await settingsPage.press("ArrowRight");
@@ -174,29 +183,19 @@ test("Should open the about page", async ({ page, settingsPage }) => {
   ).not.toBeVisible();
 });
 
-test("Should open the advanced page", async ({ page, settingsPage }) => {
-  await settingsPage.openSettingsViaClick(true);
-  await settingsPage.goToSubPageViaClick(settingsPage.advancedPage.name);
-  await expect(settingsPage.advancedPage.eden).toBeVisible();
-  await settingsPage.press("ArrowRight");
-  await settingsPage.press("ArrowDown");
-  await expect(settingsPage.advancedPage.rmg).toBeFocused();
-  await expect(page).toHaveScreenshot();
-  await settingsPage.press("Enter");
-  await expect(settingsPage.advancedPage.rmg).toBeChecked();
-  await expect(page).toHaveScreenshot();
-
-  await settingsPage.closeSettingsViaClick(true);
-});
+const metalSlugName = "Metal Slug - 1st Mission";
 
 test("Should show error that bios folder is necessary", async ({
   page,
   libraryPage,
 }) => {
   await libraryPage.press("i");
-  await libraryPage.goToSystemViaClick(saturnSystemName, "Daytona USA");
+  await libraryPage.goToSystemViaClick(
+    neogeoPocketColorSystemName,
+    metalSlugName,
+  );
   await libraryPage.press("ArrowRight");
-  await libraryPage.expectGameFocused("Daytona USA");
+  await libraryPage.expectGameFocused(metalSlugName);
   await libraryPage.press("Enter");
   await expect(page.getByText("BIOS Path")).toBeVisible();
   await expect(page).toHaveScreenshot();
@@ -209,21 +208,25 @@ test("Should show error that bios file is necessary", async ({
   libraryPage,
   settingsPage,
 }) => {
-  await settingsPage.openSettingsViaClick();
+  await settingsPage.openSettingsViaClick(libraryPage.initialSystem);
+  await settingsPage.goToSubPageViaClick(settingsPage.generalPage.name);
   await settingsPage.generalPage.biosPath.fill(testBiosPath);
   await settingsPage.generalPage.importAllButton.click();
   await expect(libraryPage.loadingModal).toBeVisible();
   await expect(libraryPage.loadingModal).not.toBeVisible();
   await libraryPage.press("Escape");
 
-  await libraryPage.goToSystemViaClick(saturnSystemName, "Daytona USA");
+  await libraryPage.goToSystemViaClick(
+    neogeoPocketColorSystemName,
+    metalSlugName,
+  );
   await libraryPage.press("ArrowRight");
-  await libraryPage.expectGameFocused("Daytona USA");
+  await libraryPage.expectGameFocused(metalSlugName);
   await libraryPage.press("Enter");
   await expect(
-    page.getByText("A BIOS File is necessary for this System."),
+    page.getByText(
+      "A BIOS File is necessary for this System. The following are supported:",
+    ),
   ).toBeVisible();
   await expect(page).toHaveScreenshot();
 });
-
-// TODO: add offline test

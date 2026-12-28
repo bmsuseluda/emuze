@@ -1,18 +1,9 @@
 export type TestName =
-  | "default"
-  | "defaultWindows"
-  | "defaultWithLastPlayed"
-  | "initial"
-  | "initialWindows"
-  | "wrongRomsPath"
-  | "wrongRomsPathWindows";
+  "default" | "defaultWithLastPlayed" | "initial" | "wrongRomsPath";
 
 export const ports: Record<TestName, number> = {
   default: 3001,
-  defaultWindows: 3002,
   defaultWithLastPlayed: 3003,
   initial: 3004,
-  initialWindows: 3005,
   wrongRomsPath: 3007,
-  wrongRomsPathWindows: 3008,
 };

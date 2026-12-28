@@ -52,7 +52,7 @@ test("Should show settings on Import games", async ({
 });
 
 test("Should show error on general page", async ({ page, settingsPage }) => {
-  await settingsPage.openSettingsViaClick();
+  await settingsPage.openSettingsViaClick(settingsPage.generalPage.name);
   await expect(settingsPage.generalPage.romsPathNotExistError).toBeVisible();
 
   await settingsPage.generalPage.importAllButton.click();

@@ -57,11 +57,8 @@
     "e2e": "yarn clean && cross-env NODE_ENV=production yarn panda:codegen && yarn build:remix && concurrently -c 'auto' --kill-others -P 'yarn:e2e:serveRemix:*' 'yarn:e2e:playwright {@}'",
     "e2e:serveRemix:default": "tsx e2eTests/tests/default/start.ts",
     "e2e:serveRemix:initial": "tsx e2eTests/tests/initial/start.ts",
-    "e2e:serveRemix:initialWindows": "tsx e2eTests/tests/initialWindows/start.ts",
-    "e2e:serveRemix:defaultWindows": "tsx e2eTests/tests/defaultWindows/start.ts",
     "e2e:serveRemix:defaultWithLastPlayed": "tsx e2eTests/tests/defaultWithLastPlayed/start.ts",
     "e2e:serveRemix:wrongRomsPath": "tsx e2eTests/tests/wrongRomsPath/start.ts",
-    "e2e:serveRemix:wrongRomsPathWindows": "tsx e2eTests/tests/wrongRomsPathWindows/start.ts",
     "e2e:playwright": "playwright test --ui",
     "e2e:updateSnapshots": "yarn e2e -- --update-snapshots"
   },

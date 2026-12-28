@@ -57,7 +57,7 @@ test("Should open settings via keyboard", async ({
   libraryPage,
   settingsPage,
 }) => {
-  await settingsPage.openSettingsViaKeyboard();
+  await settingsPage.openSettingsViaKeyboard(settingsPage.generalPage.name);
 
   await libraryPage.press("ArrowDown");
 
@@ -89,7 +89,7 @@ test("import all", async ({ page, libraryPage, settingsPage }) => {
 
   await libraryPage.expectIsLastPlayed();
 
-  await settingsPage.openSettingsViaClick();
+  await settingsPage.openSettingsViaClick(settingsPage.generalPage.name);
   await settingsPage.generalPage.importAllButton.click();
   await settingsPage.closeSettingsViaClick();
 
@@ -113,7 +113,7 @@ test("import all with cleanup", async ({ page, libraryPage, settingsPage }) => {
   await expect(pspLink).toBeVisible();
   await expect(page.getByRole("radio", { name: pspGame })).toBeVisible();
 
-  await settingsPage.openSettingsViaClick(true);
+  await settingsPage.openSettingsViaClick(settingsPage.generalPage.name, true);
   await libraryPage.press("i");
   await settingsPage.closeSettingsViaClick(true);
 
