@@ -76,8 +76,14 @@ jobs:
           path: |
             dist/emuze*.AppImage
             dist/emuze*.AppImage.zsync
-            dist/emulators-linux-cache.7z
             emulators/emulators-linux.json
+      - name: Upload emulators-linux-cache artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulators-linux-cache
+          if-no-files-found: error
+          retention-days: 1
+          path: dist/emulators-linux-cache.7z
 
   release:
     if: github.ref_type == 'tag'
