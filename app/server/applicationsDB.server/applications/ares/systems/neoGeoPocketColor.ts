@@ -22,16 +22,18 @@ export const getNeoGeoPocketColorGamepadReset = () => {
   ];
 };
 
+export const neoGeoPocketColorSystemName = "Neo Geo Pocket Color";
+
 export const aresNeoGeoPocketColor: Application = {
   ...ares,
-  fileExtensions: [".ngc", ".zip"],
+  fileExtensions: [".ngp", ".ngc", ".zip"],
   createOptionParams: (props) => [
     ...getSharedAresOptionParams(props),
     ...[
       "--setting",
       `NeoGeoPocketColor/Firmware/BIOS.World=${props.biosFiles!.at(0)!.filePath}`,
     ],
-    ...["--system", "Neo Geo Pocket Color"],
+    ...["--system", neoGeoPocketColorSystemName],
     ...getNeoGeoPocketColorGamepadReset(),
   ],
   biosFiles: [
@@ -40,6 +42,10 @@ export const aresNeoGeoPocketColor: Application = {
       requiredFiles: [
         {
           filename: "ngpcbios.rom",
+          hash: "8fb845a2f71514cec20728e2f0fecfade69444f8d50898b92c2259f1ba63e10d",
+        },
+        {
+          filename: "SNK Neo-Geo Pocket Color BIOS.bin",
           hash: "8fb845a2f71514cec20728e2f0fecfade69444f8d50898b92c2259f1ba63e10d",
         },
       ],

@@ -15,6 +15,7 @@ It automates the configuration of each emulator, including seamless gamepad inte
 - 🪄 Provides Metadata from [IGDB](https://www.igdb.com) based on the filenames of your roms
 - 🎮️ Seamless gamepad integration for all Systems
 - 📦️ Bundles emulators for all Systems
+- ⚙️ System specific Settings and unified Gamepad-Hotkeys
 - 🔫 Basic lightgun integration for some Systems
 - 💻️ Windows, Linux and Steam Deck support
 - 💫 Updates itself
