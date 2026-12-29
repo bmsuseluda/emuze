@@ -24,41 +24,14 @@ export const getGameboyColorGamepadReset = () => {
   ];
 };
 
-const defaultEmulator = "Game Boy";
-
-export const aresGameBoy: Application = {
-  ...ares,
-  fileExtensions: [".gb", ".zip"],
-  createOptionParams: (props) => {
-    const emulator =
-      props.settings.advanced["nintendogameboy/ares"]?.emulator ||
-      defaultEmulator;
-
-    return [
-      ...getSharedAresOptionParams(props),
-      ...["--system", emulator],
-      ...getGameboyColorGamepadReset(),
-    ];
-  },
-  settings: {
-    ...ares.settings,
-    emulator: {
-      label: "Emulator",
-      options: [
-        { name: "ares Game Boy", value: defaultEmulator },
-        { name: "ares Game Boy Color", value: "Game Boy Color" },
-      ],
-    },
-    ...shaderLcdSetting,
-  },
-};
+export const gameBoyColorSystemName = "Game Boy Color";
 
 export const aresGameBoyColor: Application = {
   ...ares,
   fileExtensions: [".gb", ".gbc", ".zip"],
   createOptionParams: (props) => [
     ...getSharedAresOptionParams(props),
-    ...["--system", "Game Boy Color"],
+    ...["--system", gameBoyColorSystemName],
     ...getGameboyColorGamepadReset(),
   ],
   settings: {

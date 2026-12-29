@@ -31,8 +31,8 @@ import {
 } from "../applicationsDB.server/applications/eden/index.js";
 import { aresNintendo64 } from "../applicationsDB.server/applications/ares/systems/n64.js";
 import {
-  aresGameBoy,
   aresGameBoyColor,
+  gameBoyColorSystemName,
 } from "../applicationsDB.server/applications/ares/systems/gameBoyColor.js";
 import { aresGameGear } from "../applicationsDB.server/applications/ares/systems/gameGear.js";
 import { aresSuperNintendo } from "../applicationsDB.server/applications/ares/systems/snes.js";
@@ -45,9 +45,21 @@ import { aresSegaMegaLd } from "../applicationsDB.server/applications/ares/syste
 import { aresSega32x } from "../applicationsDB.server/applications/ares/systems/sega32x.js";
 import { aresPcEngine } from "../applicationsDB.server/applications/ares/systems/pcEngine.js";
 import { aresSuperGrafx } from "../applicationsDB.server/applications/ares/systems/superGrafx.js";
-import { aresNeoGeoPocket } from "../applicationsDB.server/applications/ares/systems/neoGeoPocket.js";
-import { aresNeoGeoPocketColor } from "../applicationsDB.server/applications/ares/systems/neoGeoPocketColor.js";
+import {
+  aresNeoGeoPocket,
+  isNgpcForNgp,
+  neoGeoPocketSystemName,
+} from "../applicationsDB.server/applications/ares/systems/neoGeoPocket.js";
+import {
+  aresNeoGeoPocketColor,
+  neoGeoPocketColorSystemName,
+} from "../applicationsDB.server/applications/ares/systems/neoGeoPocketColor.js";
 import { riverhorse } from "../applicationsDB.server/applications/riverhorse/index.js";
+import {
+  aresGameBoy,
+  gameBoySystemName,
+  isGbcForGb,
+} from "../applicationsDB.server/applications/ares/systems/gameBoy.js";
 
 export const sonyplaystation: Category = {
   id: "sonyplaystation",
@@ -270,15 +282,24 @@ export const nintendo64: Category = {
 export const nintendogameboy: Category = {
   id: "nintendogameboy",
   names: ["Nintendo Game Boy", "Game Boy", "GB"],
-  igdbPlatformIds: [33],
-  getApplication: () => aresGameBoy,
+  igdbPlatformIds: [33, 22],
+  settings: {
+    emulator: {
+      label: "Emulator",
+      options: [
+        { name: "ares Game Boy", value: gameBoySystemName },
+        { name: "ares Game Boy Color", value: gameBoyColorSystemName },
+      ],
+    },
+  },
+  getApplication: () => (isGbcForGb() ? aresGameBoyColor : aresGameBoy),
   hasAnalogStick: false,
 };
 
 export const nintendogameboycolor: Category = {
   id: "nintendogameboycolor",
   names: ["Nintendo Game Boy Color", "Game Boy Color", "GBC"],
-  igdbPlatformIds: [22],
+  igdbPlatformIds: [33, 22],
   getApplication: () => aresGameBoyColor,
   hasAnalogStick: false,
 };
@@ -372,15 +393,28 @@ export const neogeocd: Category = {
 export const neogeopocket: Category = {
   id: "neogeopocket",
   names: ["SNK Neo Geo Pocket", "Neo Geo Pocket", "ngp"],
-  igdbPlatformIds: [119],
-  getApplication: () => aresNeoGeoPocket,
+  igdbPlatformIds: [119, 120],
+  settings: {
+    emulator: {
+      label: "Emulator",
+      options: [
+        { name: "ares Neo Geo Pocket", value: neoGeoPocketSystemName },
+        {
+          name: "ares Neo Geo Pocket Color",
+          value: neoGeoPocketColorSystemName,
+        },
+      ],
+    },
+  },
+  getApplication: () =>
+    isNgpcForNgp() ? aresNeoGeoPocketColor : aresNeoGeoPocket,
   hasAnalogStick: false,
 };
 
 export const neogeopocketcolor: Category = {
   id: "neogeopocketcolor",
   names: ["SNK Neo Geo Pocket Color", "Neo Geo Pocket Color", "ngpc"],
-  igdbPlatformIds: [120],
+  igdbPlatformIds: [119, 120],
   getApplication: () => aresNeoGeoPocketColor,
   hasAnalogStick: false,
 };
