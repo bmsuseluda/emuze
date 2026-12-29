@@ -14,16 +14,10 @@ export default defineConfig({
     },
   },
   ssr: {
-    noExternal: [
-      /**
-       * TODO: remove if fixed: https://github.com/streamich/react-use/issues/2353
-       */
-      "react-use",
-    ],
+    noExternal: [],
   },
   optimizeDeps: {
     exclude: ["@kmamal/sdl", "@kmamal/sdl3", "node-hid"],
-    include: ["react-use"],
   },
   plugins: [
     devtoolsJson(),

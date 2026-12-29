@@ -20,7 +20,7 @@ const normalizeString = (a: string) =>
   a
     .toLowerCase()
     .replace(/\(.*\)/gi, "")
-    .replace(/\b[xliv]+\b/g, (match) => parseRomanToNumber(match))
+    .replace(/(?!^)\b[xliv]+\b/g, (match) => parseRomanToNumber(match))
     .replace(/[`~!@#$%^&*()_|+\-=?;:'",.]/gi, "")
     .trim();
 

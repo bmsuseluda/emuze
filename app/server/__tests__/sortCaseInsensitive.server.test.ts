@@ -54,6 +54,8 @@ describe("sortCaseInsensitive", () => {
 
   it("Should sort roman numbers", () => {
     const data = sortCaseInsensitive([
+      "I can remember",
+      "L'Empereur",
       "Final Fantasy III",
       "Final Fantasy I",
       "Final Fantasy VI",
@@ -74,6 +76,8 @@ describe("sortCaseInsensitive", () => {
       "Final Fantasy X",
       "Final Fantasy XI",
       "Final Fantasy XV",
+      "I can remember",
+      "L'Empereur",
     ]);
   });
 

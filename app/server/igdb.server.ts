@@ -49,7 +49,7 @@ export const normalizeString = (a: string) =>
   setCommaSeparatedArticleAsPrefix(removeBrackets(a))
     .toLowerCase()
     .replace(versionNumberRegEx, "")
-    .replace(/\b[xliv]+\b/g, (match) => parseRomanToNumber(match))
+    .replace(/(?!^)\b[xliv]+\b/g, (match) => parseRomanToNumber(match))
     .replace(/[`~!@#$%^&*()_|+\-=?;:/'",. ]/gi, "")
     .trim();
 
