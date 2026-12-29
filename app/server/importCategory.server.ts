@@ -17,10 +17,8 @@ import {
   removeCategory,
   writeCategory,
 } from "./categoryDataCache.server.js";
-import { sortCaseInsensitive } from "./sortCaseInsensitive.server.js";
+import { sortCaseInsensitiveObject } from "./sortCaseInsensitive.server.js";
 import { log } from "./debug.server.js";
-
-const sortEntries = (a: Entry, b: Entry) => sortCaseInsensitive(a.name, b.name);
 
 const filterFiles = (
   filenames: string[],
@@ -125,7 +123,7 @@ const removeAdditionalInfo = (gameName: string) => gameName.split(" (")[0];
 const isSameBaseGame = (gameName: string, lastGameName?: string) =>
   lastGameName &&
   removeAdditionalInfo(gameName).toLowerCase().trim() ===
-  removeAdditionalInfo(lastGameName).toLowerCase().trim();
+    removeAdditionalInfo(lastGameName).toLowerCase().trim();
 
 // This is intentional to remove metaData
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -171,8 +169,8 @@ export const readEntries = ({
 
     const filenamesFiltered = filterFiles(filenames, excludeFiles);
 
-    return filenamesFiltered
-      .map((filename, index) =>
+    return sortCaseInsensitiveObject(
+      filenamesFiltered.map((filename, index) =>
         createEntry({
           oldEntries,
           categoriesPath,
@@ -182,19 +180,19 @@ export const readEntries = ({
           filename,
           findEntryName,
         }),
-      )
-      .sort(sortEntries)
-      .reduce<Entry[]>((entries, entry) => {
-        const lastEntry = entries.at(-1);
+      ),
+      (entry: Entry) => entry.name,
+    ).reduce<Entry[]>((entries, entry) => {
+      const lastEntry = entries.at(-1);
 
-        if (lastEntry && isSameBaseGame(entry.name, lastEntry?.name)) {
-          addAsGameVersion(lastEntry, entry);
-        } else {
-          entries.push(entry);
-        }
+      if (lastEntry && isSameBaseGame(entry.name, lastEntry?.name)) {
+        addAsGameVersion(lastEntry, entry);
+      } else {
+        entries.push(entry);
+      }
 
-        return entries;
-      }, []);
+      return entries;
+    }, []);
   }
 
   return oldEntries || [];
@@ -216,10 +214,13 @@ export const readEntriesWithMetaData = async (
     }
   });
 
-  return [
-    ...entriesWithMetaData,
-    ...(await fetchMetaDataFromDB(systemId, entriesWithoutMetaData)),
-  ].sort(sortEntries);
+  return sortCaseInsensitiveObject(
+    [
+      ...entriesWithMetaData,
+      ...(await fetchMetaDataFromDB(systemId, entriesWithoutMetaData)),
+    ],
+    (entry: Entry) => entry.name,
+  );
 };
 
 export interface CategoryImportData {

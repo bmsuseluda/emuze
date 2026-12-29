@@ -36,11 +36,10 @@ const config = {
                 to: "usr/share/metainfo/emuze.appdata.xml",
             },
         ],
-        // TODO: comment in when old build is released
-        // publish: {
-        //   provider: "github",
-        //   publishAutoUpdate: false,
-        // },
+        publish: {
+            provider: "github",
+            publishAutoUpdate: false,
+        },
     },
     mac: {
         target: [{ target: "default", arch: "arm64" }],

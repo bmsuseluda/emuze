@@ -3587,6 +3587,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/natural-compare-lite@npm:^1":
+  version: 1.4.2
+  resolution: "@types/natural-compare-lite@npm:1.4.2"
+  checksum: 10/aed5a637b6e53f1e3a1842fe097350759dad7b6ac3b8f49db3def646eb76d72802290da1f49dd2dbdc43572d07e76d72ccb09ee9c044b25183ebcb7a9714d364
+  languageName: node
+  linkType: hard
+
 "@types/node@npm:*, @types/node@npm:>=20.0.0":
   version: 26.6.6
   resolution: "@types/node@npm:26.6.6"
@@ -5985,6 +5992,7 @@ __metadata:
     "@types/fs-extra": "npm:11.0.4"
     "@types/is-ci": "npm:3.0.4"
     "@types/lodash.debounce": "npm:4.0.9"
+    "@types/natural-compare-lite": "npm:^1"
     "@types/node": "npm:24.1.0"
     "@types/react": "npm:19.3.4"
     "@types/react-dom": "npm:19.3.0"
@@ -6017,6 +6025,7 @@ __metadata:
     madge: "npm:8.0.0"
     mime: "npm:4.1.2"
     mmarkdown: "npm:1.0.0"
+    natural-compare-lite: "npm:^1.4.1"
     node-hid: "npm:3.5.0"
     oxlint: "npm:1.100.0"
     postcss: "npm:8.5.35"
@@ -9099,6 +9108,13 @@ __metadata:
   version: 0.1.0
   resolution: "napi-windows-process-start-time@npm:0.1.0"
   conditions: os=win32 & (cpu=x64 | cpu=arm64)
+  languageName: node
+  linkType: hard
+
+"natural-compare-lite@npm:^1.4.1":
+  version: 1.4.1
+  resolution: "natural-compare-lite@npm:1.4.1"
+  checksum: 10/6ddb5a7615b3d91af88194815f34255846b2f713b105271f529c8b992ffb18acf92308cc4f8390d293e6a5b14646f1249a5076faf70f84aac50d7679442a3027
   languageName: node
   linkType: hard
 

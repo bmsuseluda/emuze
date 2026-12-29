@@ -264,7 +264,7 @@ export default function Advanced({
           <ListActionBarLayout.ListActionBarContainer
             scrollSmooth
             list={
-              <FormBox ref={entryListRef} key={emulatorKey}>
+              <FormBox ref={entryListRef}>
                 {hotkeys && (
                   <li>
                     <HotkeysRow
@@ -294,6 +294,7 @@ export default function Advanced({
                         defaultValue={defaults?.[id]}
                         options={options}
                         ref={entriesRefCallback(index + 1)}
+                        key={id === "emulator" ? null : `${emulatorKey}${id}`}
                         onClick={onClick}
                         onChange={onSave}
                       />

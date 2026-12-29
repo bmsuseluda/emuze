@@ -53,8 +53,9 @@ export const importCategories = async () => {
 
   if (generalData?.categoriesPath) {
     const { categoriesPath } = generalData;
-    const categoryFolderNames = readDirectorynames(categoriesPath);
-    categoryFolderNames.sort(sortCaseInsensitive);
+    const categoryFolderNames = sortCaseInsensitive(
+      readDirectorynames(categoriesPath),
+    );
 
     const categoryImportDataList = categoryFolderNames.reduce<
       CategoryImportData[]

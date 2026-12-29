@@ -4,8 +4,7 @@ import type { Entry } from "../types/jsonFiles/category.js";
 import { getExpiresOn } from "./getExpiresOn.server.js";
 import type { SystemId } from "./categoriesDB.server/systemId.js";
 import nodepath from "node:path";
-import { parseRoman } from "@ultirequiem/roman";
-import { log } from "./debug.server.js";
+import { parseRomanToNumber } from "./sortCaseInsensitive.server.js";
 
 const __dirname = import.meta.dirname;
 
@@ -44,20 +43,6 @@ export const getCoverUrl = (gameData: Game) => {
   return null;
 };
 
-const parseRomanToNumber = (romanAsString: string): string => {
-  try {
-    const num = parseRoman(romanAsString.toUpperCase());
-    if (num < 100) {
-      return num.toString();
-    }
-  } catch (error) {
-    log("error", "parseRomanToNumber", romanAsString, error);
-    return romanAsString;
-  }
-
-  return romanAsString;
-};
-
 export const versionNumberRegEx = /\sv\d*(\.\d*)*$/d;
 
 export const normalizeString = (a: string) =>
@@ -74,8 +59,9 @@ const findGameDataByName = (nameToFind: string, games: Game[]) => {
 };
 
 const findGameDataByNameLoose = (nameToFind: string, games: Game[]) => {
+  const nameToFindNormalized = normalizeString(nameToFind);
   const foundGames = games.filter(([name]) =>
-    name.startsWith(normalizeString(nameToFind)),
+    name.startsWith(nameToFindNormalized),
   );
 
   if (foundGames.length === 1) {
