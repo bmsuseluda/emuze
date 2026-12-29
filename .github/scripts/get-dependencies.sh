@@ -15,6 +15,7 @@ get-debloated-pkgs --add-common --prefer-nano
 npm install -g corepack
 yarn
 yarn app:dirLinux --publish=never
+yarn packageLinuxEmulators
 yarn shrinkBundleSize
 
 mkdir -p ./AppDir/bin

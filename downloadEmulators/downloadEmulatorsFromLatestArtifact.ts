@@ -1,10 +1,12 @@
 import { cpSync, existsSync, mkdirSync } from "node:fs";
 import _7z from "7zip-min";
-import { isMac, isWindows } from "../app/server/operationsystem.server.js";
+import {
+  isLinux,
+  isMac,
+  isWindows,
+} from "../app/server/operationsystem.server.js";
 import { downloadFile } from "./utils/downloadFile.js";
-import { executeWithLogs } from "./utils/executeWithLogs.js";
 import { join } from "node:path";
-import { makeFileExecutableLinux } from "./utils/makeFileExecutableLinux.js";
 import { removeSync } from "fs-extra/esm";
 
 const __dirname = import.meta.dirname;
@@ -111,7 +113,7 @@ export const getEmulatorsFromLatestArtifactLinux = (
   latestReleaseId: string,
 ): Promise<void> =>
   new Promise((resolve, reject) => {
-    const latestArtifactLinux = `https://github.com/bmsuseluda/emuze/releases/download/v${latestReleaseId}/emuze-${latestReleaseId}.AppImage`;
+    const latestArtifactLinux = `https://github.com/bmsuseluda/emuze/releases/download/v${latestReleaseId}/emulators-linux-cache.7z`;
     const outputFilePath = join(
       latestEmulatorsPath,
       latestArtifactLinux.split("/").at(-1) || "",
@@ -121,30 +123,36 @@ export const getEmulatorsFromLatestArtifactLinux = (
       latestArtifactLinux,
       outputFilePath,
       () => {
-        try {
-          makeFileExecutableLinux(outputFilePath);
-          const output = executeWithLogs(
-            outputFilePath,
-            ["--appimage-extract"],
-            latestEmulatorsPath,
-          );
-          console.log(output);
+        const artifactExtractedPath = join(
+          latestEmulatorsPath,
+          "artifactExtracted",
+        );
+        _7z.unpack(outputFilePath, artifactExtractedPath, (error) => {
+          if (!error) {
+            try {
+              cpSync(
+                join(artifactExtractedPath, "emulators"),
+                latestEmulatorsPath,
+                {
+                  recursive: true,
+                  force: true,
+                  preserveTimestamps: true,
+                },
+              );
 
-          const squashfsPath = join(latestEmulatorsPath, "squashfs-root");
-
-          cpSync(join(squashfsPath, "emulators"), latestEmulatorsPath, {
-            recursive: true,
-            force: true,
-            preserveTimestamps: true,
-          });
-
-          removeSync(squashfsPath);
-          removeSync(outputFilePath);
-          resolve();
-        } catch (err) {
-          console.error(err);
-          reject(err);
-        }
+              removeSync(outputFilePath);
+              removeSync(artifactExtractedPath);
+              resolve();
+            } catch (err) {
+              console.error(err);
+              reject(err);
+            }
+          } else {
+            console.error(error);
+            reject(error);
+            process.exit(1);
+          }
+        });
       },
       () => {
         reject(new Error(`Failed to download ${latestArtifactLinux}`));
@@ -154,7 +162,7 @@ export const getEmulatorsFromLatestArtifactLinux = (
 
 export const getEmulatorsFromLatestArtifact = async () => {
   // TODO: remove ` && !isMac()` after first mac release
-  if (!existsSync(latestEmulatorsPath) && !isMac()) {
+  if (!existsSync(latestEmulatorsPath) && !isMac() && !isLinux()) {
     mkdirSync(latestEmulatorsPath, { recursive: true });
     const latestReleaseId = await getLatestReleaseId();
 

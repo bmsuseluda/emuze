@@ -25,7 +25,7 @@ import { removeFile } from "../app/server/readWriteData.server.js";
 import { applications } from "./definitions/applications.js";
 import { executeWithLogs } from "./utils/executeWithLogs.js";
 import { makeFileExecutableLinux } from "./utils/makeFileExecutableLinux.js";
-import { isMac } from "../app/server/operationsystem.server.js";
+import { isLinux, isMac } from "../app/server/operationsystem.server.js";
 
 const __dirname = import.meta.dirname;
 const projectPath = join(__dirname, "..");
@@ -230,7 +230,7 @@ const getEmulatorsManifestFromLatestArtifact = async (
   operatingSystem: OperatingSystem,
 ) => {
   // TODO: remove after first mac release
-  if (!isMac()) {
+  if (!isMac() && !isLinux()) {
     const {
       default: emulatorsManifestFromLatestArtifact,
     }: {
