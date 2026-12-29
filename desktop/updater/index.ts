@@ -105,9 +105,9 @@ const updateAppImageUpdate = () => {
 };
 
 export const update = () => {
-  if (platform() === "win32") {
-    updateWithElectronUpdater();
-  } else {
+  const os = platform();
+
+  if (os === "linux") {
     // TODO: Remove when appimageupdate is in released bundle
     if (
       existsSync(
@@ -118,5 +118,7 @@ export const update = () => {
     }
 
     updateAppImageUpdate();
+  } else {
+    updateWithElectronUpdater();
   }
 };
