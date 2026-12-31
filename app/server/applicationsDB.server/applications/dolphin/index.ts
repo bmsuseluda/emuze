@@ -25,6 +25,7 @@ import {
   Hotkey,
   hotkeysDefinition,
 } from "../../../../types/hotkeys.js";
+import { AdvancedSettings } from "../../../../types/jsonFiles/settings/advanced.js";
 
 const applicationId: ApplicationId = "dolphin";
 
@@ -107,20 +108,36 @@ export const replaceHotkeysFile = () =>
     replaceHotkeysSection,
   );
 
-export const replaceGfxSection =
-  (resolution: string): SectionReplacement =>
-  (sections) =>
-    replaceSection(sections, "[Settings]", [
+export const replaceGfxSettingsSection =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const resolution = emulatorSettings?.resolution || defaultResolution;
+
+    return replaceSection(sections, "[Settings]", [
       {
         keyValue: `InternalResolution = ${resolution}`,
       },
     ]);
+  };
 
-export const replaceGfxFile = (resolution: string) =>
+export const replaceGfxEnhancementsSection =
+  (emulatorSettings?: AdvancedSettings): SectionReplacement =>
+  (sections) => {
+    const shader = emulatorSettings?.shader || defaultShader;
+
+    return replaceSection(sections, "[Enhancements]", [
+      {
+        keyValue: `PostProcessingShader = ${shader}`,
+      },
+    ]);
+  };
+
+export const replaceGfxFile = (emulatorSettings?: AdvancedSettings) =>
   replaceConfigSections(
     gfxConfigFileName,
     defaultGfx,
-    replaceGfxSection(resolution),
+    replaceGfxEnhancementsSection(emulatorSettings),
+    replaceGfxSettingsSection(emulatorSettings),
   );
 
 const setDeviceToStandardController = (index: number): ParamToReplace => ({
@@ -170,6 +187,7 @@ export const replaceConfigSections = (
 };
 
 const defaultResolution = "1";
+const defaultShader = "";
 
 export const dolphin: Application = {
   id: applicationId,
@@ -183,12 +201,10 @@ export const dolphin: Application = {
     },
     emulatorSettings,
   }) => {
-    const resolution = emulatorSettings?.resolution || defaultResolution;
-
     replaceDolphinFile();
     replaceGamepadConfigFile();
     replaceHotkeysFile();
-    replaceGfxFile(resolution);
+    replaceGfxFile(emulatorSettings);
 
     const optionParams = [
       `--user=${configFolderPath}`,
@@ -220,6 +236,14 @@ export const dolphin: Application = {
         { name: "QHD", value: "4" },
         { name: "QHD+", value: "5" },
         { name: "4K UHD", value: "6" },
+      ],
+    },
+    shader: {
+      label: "Shader",
+      options: [
+        { name: "Off", value: defaultShader },
+        { name: "CRT Lottes Fast", value: "crt_lottes_fast" },
+        { name: "CRT PI", value: "crt_pi" },
       ],
     },
   },

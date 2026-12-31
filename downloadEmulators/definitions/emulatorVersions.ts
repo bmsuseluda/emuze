@@ -5,7 +5,7 @@ export const emulatorVersions = {
   ares: "148",
   azahar: "2127.1",
   cemu: "2.6",
-  dolphin: "2609b",
+  dolphin: "2612",
   dosboxpure: "1.0-preview8",
   eden: "0.2.1",
   flycast: "2.7",
@@ -77,16 +77,16 @@ export const emulatorDownloads = {
   },
   dolphin: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/Dolphin-emu-AppImage/releases/download/${emulatorVersions.dolphin}%402026-12-02_1796196889/Dolphin_Emulator-${emulatorVersions.dolphin}-anylinux-x86_64.AppImage`,
-      hash: "13e43bef88014e87611ac972420ba8ad1a9d5c64a4ff1eb9693a73a66fec8022",
+      url: `https://github.com/pkgforge-dev/Dolphin-emu-AppImage/releases/download/2612%402026-12-30_1798669487/Dolphin_Emulator-2612-anylinux-x86_64.AppImage`,
+      hash: "21c613d27a4d61ffdb3ab0e6a81d60ca96559e718f9afd2dac2deb00ac03e41e",
     },
     Windows: {
       url: `https://dl.dolphin-emu.org/releases/${emulatorVersions.dolphin}/dolphin-${emulatorVersions.dolphin}-x64.7z`,
-      hash: "926eb7594d885b4fba8fd9807058d90618efab4b3d75d1ef297022ba14925133",
+      hash: "fc5a702ef369a822cd29c61e114ee36499ad747fe7acdc439bc2a907e890f5ad",
     },
     Mac: {
       url: `https://dl.dolphin-emu.org/releases/${emulatorVersions.dolphin}/dolphin-${emulatorVersions.dolphin}-universal.dmg`,
-      hash: "d7a3464ae2b71106e9bce9f53dfdbf5a6a3df2637ee8f3f78234f77653eb0a64",
+      hash: "04b2c9711ac2ff41a9b2043075d267fa6db603050966b93a3ff740df28de54f0",
     },
   },
   dosboxpure: {
