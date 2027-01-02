@@ -3,7 +3,7 @@ import { isMac, isWindows } from "../../app/server/operationsystem.server.js";
 
 export const emulatorVersions = {
   ares: "148",
-  azahar: "2127.1",
+  azahar: "2127.1.1",
   cemu: "2.6",
   dolphin: "2612",
   dosboxpure: "1.0-preview8",
@@ -16,10 +16,10 @@ export const emulatorVersions = {
   ppsspp: "2.0.2",
   riverhorse: "1.5.1",
   rosaliesMupenGui: "0.9.2",
-  rpcs3: "0.0.43-20541",
+  rpcs3: "0.0.44-20820",
   ryujinx: "1.4.0",
   scummvm: "2026.4.0",
-  xemu: "0.8.139",
+  xemu: "0.8.141",
 } satisfies Record<ApplicationId, string>;
 
 export type OperatingSystem = "Windows" | "Linux" | "Mac";
@@ -49,16 +49,16 @@ export const emulatorDownloads = {
   },
   azahar: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/Azahar-AppImage-Enhanced/releases/download/${emulatorVersions.azahar}%402026-12-08_1796714890/Azahar-${emulatorVersions.azahar}-anylinux-x86_64.AppImage`,
-      hash: "09bb53bafe1bfd57d559e94c96099f6f14edfe96b5323241cc64b93bb55e9aad",
+      url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar.AppImage`,
+      hash: "0338235f2391744ec4ce11b624e5d4b1ff59b344175f91d5e7d7c2c65fd59641",
     },
     Windows: {
       url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar-windows-mxe-${emulatorVersions.azahar}.zip`,
-      hash: "36fb9a0c76b12cf9a539a4061fa51f421de6ec1f0cc377b6cef2f3089675fede",
+      hash: "1801ed086a66bc7150b372eda2586ad70c111349f71a84ab1e1ef0e8ed1b3294",
     },
     Mac: {
       url: `https://github.com/azahar-emu/azahar/releases/download/${emulatorVersions.azahar}/azahar-macos-arm64-${emulatorVersions.azahar}.zip`,
-      hash: "b4aa67f86ac69985d56f6e7e7d3b7e0c9e1e79411c761ace7f313a26aa839848",
+      hash: "d5f8642611be4c6cdff71b77f865ed2bbfca0fff4334df710db90e613edeb67c",
     },
   },
   cemu: {
@@ -225,16 +225,16 @@ export const emulatorDownloads = {
   },
   rpcs3: {
     Linux: {
-      url: `https://github.com/RPCS3/rpcs3-binaries-linux/releases/download/build-4c17bf7589b2b894e71fe69e849b41761fc686cf/rpcs3-v${emulatorVersions.rpcs3}-4c17bf75_linux64.AppImage`,
-      hash: "E5D36AFC54868B0DAB297BCF265C94AA156B44803D998DA43026FD8140DB2089",
+      url: `https://github.com/RPCS3/rpcs3-binaries-linux/releases/download/build-cf7c9806a956d587f725139cfd479f3dea6ea229/rpcs3-v0.0.44-20820-cf7c9806_linux64.AppImage`,
+      hash: "877e34afdab885a612b60307c05be2cbeb0b80cdee699132991c042e95f66f4e",
     },
     Windows: {
-      url: `https://github.com/RPCS3/rpcs3-binaries-win/releases/download/build-4c17bf7589b2b894e71fe69e849b41761fc686cf/rpcs3-v${emulatorVersions.rpcs3}-4c17bf75_win64_msvc.7z`,
-      hash: "7C52D6E9D3EF43F48D7D58F8C390B275C6809928AC139CD3CB3292A1F8B5BEC7",
+      url: `https://github.com/RPCS3/rpcs3-binaries-win/releases/download/build-cf7c9806a956d587f725139cfd479f3dea6ea229/rpcs3-v0.0.44-20820-cf7c9806_win64_msvc.7z`,
+      hash: "a1bcc163552944e9830b669f429931af5ec258552cbad9effe548349fb4f9616",
     },
     Mac: {
-      url: `https://github.com/RPCS3/rpcs3-binaries-mac-arm64/releases/download/build-0ebb63697666a54b44a4de69ef222c4ecee0001a/rpcs3-v0.0.43-20623-0ebb6369_macos_aarch64.7z`,
-      hash: "5a52a5237025b8b17abf9917ec8c0bf517f580bee5bfcbcbe52d95ce1f90161d",
+      url: `https://github.com/RPCS3/rpcs3-binaries-mac-arm64/releases/download/build-cf7c9806a956d587f725139cfd479f3dea6ea229/rpcs3-v0.0.44-20820-cf7c9806_macos_aarch64.7z`,
+      hash: "6912a2537c3e2034e6053957701083ed63450ed3e6794f1aaa0ea11a4c30917a",
     },
   },
   ryujinx: {
@@ -267,16 +267,16 @@ export const emulatorDownloads = {
   },
   xemu: {
     Linux: {
-      url: `https://github.com/pkgforge-dev/xemu-AppImage-Enhanced/releases/download/${emulatorVersions.xemu}%402026-10-22_1792688280/xemu-0.8.139-anylinux-x86_64.AppImage`,
-      hash: "26620644f013d37c728e970276a0dd2f1b06a2f79eb96226d87cbfa7e0a98745",
+      url: `https://github.com/pkgforge-dev/xemu-AppImage-Enhanced/releases/download/${emulatorVersions.xemu}%402027-01-01_1798841867/xemu-${emulatorVersions.xemu}-anylinux-x86_64.AppImage`,
+      hash: "62d55afab757d7321e7f135014ed4444727dab14fc5ab9a1637ddec841cab55c",
     },
     Windows: {
       url: `https://github.com/xemu-project/xemu/releases/download/v${emulatorVersions.xemu}/xemu-win-x86_64-release.zip`,
-      hash: "fbb14dd7ea08120ca9ec99c955758786645af16a5058250553b3b7d7592e8701",
+      hash: "41e17e305b5b3e80d3a6d4336000077b362a2e38689684fd682a87090682a1c5",
     },
     Mac: {
       url: `https://github.com/xemu-project/xemu/releases/download/v${emulatorVersions.xemu}/xemu-${emulatorVersions.xemu}-macos-universal.zip`,
-      hash: "9817aaa5e187a698416271a6ddc083a40d7ff5e09c3231cff32a692638c7427d",
+      hash: "7c0b69484da52f3a11d35064fdcf91b0e4c3c8ed3e97d64542a8ae8b61027807",
     },
   },
 } satisfies EmulatorDownloads;
